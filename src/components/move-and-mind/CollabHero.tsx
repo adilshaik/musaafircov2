@@ -9,7 +9,7 @@ interface CollabHeroProps {
   onRegister: () => void
 }
 
-const tags = ['Hyderabad', 'Sunrise Beach Run', 'Pool Party', 'Bonfire Nights', 'June 20–21']
+const tags = ['Hyderabad', 'Sunrise Beach Run', 'Pool Party', 'Bonfire Nights', 'July 4–5']
 
 export default function CollabHero({ onRegister }: CollabHeroProps) {
   const reduce = useReducedMotion()
@@ -38,7 +38,7 @@ export default function CollabHero({ onRegister }: CollabHeroProps) {
           >
             <span className="block w-8 h-px bg-sunset/60 shrink-0" />
             <span className="text-xs font-bold uppercase tracking-[0.3em] text-sunset">
-              Hyderabad → Goa · June 2026
+              Hyderabad → Goa · July 2026
             </span>
             <span className="block w-8 h-px bg-sunset/60 shrink-0" />
           </motion.div>
