@@ -27,6 +27,9 @@ export default function Navbar() {
 
   useEffect(() => setMenuOpen(false), [pathname])
 
+  // The Move&Mind collab page ships its own dedicated header (InauguralNav).
+  if (pathname.startsWith('/move-and-mind')) return null
+
   const isHome = pathname === '/'
   const transparent = isHome && !scrolled
 
@@ -42,7 +45,7 @@ export default function Navbar() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
-          <Link href="/move-and-mind" className="flex flex-col leading-none">
+          <Link href="/" className="flex flex-col leading-none">
             <span
               className={cn(
                 'font-accent text-xl tracking-[0.08em] transition-colors',

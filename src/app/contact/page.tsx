@@ -194,7 +194,7 @@ export default function ContactPage() {
                     </a>
 
                     <a
-                      href="mailto:hello@musaafirco.in"
+                      href="mailto:support.musaafir@gmail.com"
                       className="flex items-center gap-4 p-4 bg-white rounded-2xl hover:shadow-sm transition-shadow"
                     >
                       <div className="w-10 h-10 rounded-xl bg-sunset/10 flex items-center justify-center">
@@ -202,7 +202,7 @@ export default function ContactPage() {
                       </div>
                       <div>
                         <p className="font-semibold text-forest text-sm">Email</p>
-                        <p className="text-stone text-xs">hello@musaafirco.in</p>
+                        <p className="text-stone text-xs">support.musaafir@gmail.com</p>
                       </div>
                     </a>
 

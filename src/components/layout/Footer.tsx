@@ -14,6 +14,11 @@ const links = {
     { href: '/move-and-mind', label: 'Move & Mind' },
     { href: '/contact', label: 'Contact' },
   ],
+  Legal: [
+    { href: '/privacy-policy', label: 'Privacy Policy' },
+    { href: '/terms-and-conditions', label: 'Terms & Conditions' },
+    { href: '/refund-policy', label: 'Refund & Cancellation' },
+  ],
 }
 
 function InstagramMark() {
@@ -54,9 +59,9 @@ export default function Footer() {
   return (
     <footer className="bg-forest text-sand/70">
       <Container className="py-16">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-12 md:grid-cols-5">
           {/* Brand */}
-          <div className="md:col-span-2">
+          <div className="col-span-2">
             <p className="font-display text-2xl font-bold text-sand mb-3">
               Musaafir<span className="text-sunset">Co</span>
             </p>
@@ -97,7 +102,7 @@ export default function Footer() {
               </a>
 
               <a
-                href="mailto:hello@musaafirco.in"
+                href="mailto:support.musaafir@gmail.com"
                 aria-label="Email"
                 className="text-sand/50 hover:text-sunset transition-colors"
               >
