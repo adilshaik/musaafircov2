@@ -15,7 +15,7 @@ const sections: LegalSection[] = [
       <p>
         These Terms &amp; Conditions (&ldquo;Terms&rdquo;) govern your access to and
         use of {company.website} and any trips, treks, or experiences booked with{' '}
-        {company.legalName} (&ldquo;{company.brand}&rdquo;, &ldquo;we&rdquo;,
+        {company.brand} (&ldquo;we&rdquo;,
         &ldquo;us&rdquo;). By using our website or making a booking, you agree to be
         bound by these Terms. If you do not agree, please do not use our services.
       </p>

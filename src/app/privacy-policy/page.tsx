@@ -13,7 +13,7 @@ const sections: LegalSection[] = [
     heading: '1. Introduction',
     body: (
       <p>
-        {company.legalName} (&ldquo;{company.brand}&rdquo;, &ldquo;we&rdquo;,
+        {company.brand} (&ldquo;we&rdquo;,
         &ldquo;us&rdquo; or &ldquo;our&rdquo;) is committed to protecting your
         privacy. This Privacy Policy explains what information we collect, how we
         use it, and the choices you have when you visit {company.website} or book
@@ -159,8 +159,7 @@ const sections: LegalSection[] = [
       <p>
         For any questions about this Privacy Policy or your data, reach us at{' '}
         <a href={`mailto:${company.email}`}>{company.email}</a> or through our{' '}
-        <Link href="/contact">contact page</Link>. Registered address:{' '}
-        {company.address}.
+        <Link href="/contact">contact page</Link>.
       </p>
     ),
   },

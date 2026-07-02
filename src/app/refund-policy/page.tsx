@@ -14,8 +14,7 @@ const sections: LegalSection[] = [
     body: (
       <p>
         This Refund &amp; Cancellation Policy explains how cancellations are handled
-        and when refunds are issued for bookings made with {company.legalName} (&ldquo;
-        {company.brand}&rdquo;). It forms part of our{' '}
+        and when refunds are issued for bookings made with {company.brand}. It forms part of our{' '}
         <Link href="/terms-and-conditions">Terms &amp; Conditions</Link>.
       </p>
     ),
