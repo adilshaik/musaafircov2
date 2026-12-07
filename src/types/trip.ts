@@ -1,4 +1,4 @@
-export type TripType = 'trek' | 'weekend' | 'backpacking' | 'roadtrip' | 'collab'
+export type TripType = 'trek' | 'weekend' | 'backpacking' | 'roadtrip'
 export type Difficulty = 'easy' | 'moderate' | 'challenging' | 'tough'
 
 export interface ItineraryDay {

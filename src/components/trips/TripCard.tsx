@@ -20,7 +20,6 @@ const typeLabel: Record<Trip['type'], string> = {
   weekend: 'Weekend',
   backpacking: 'Backpacking',
   roadtrip: 'Road Trip',
-  collab: 'Collab',
 }
 
 interface TripCardProps {

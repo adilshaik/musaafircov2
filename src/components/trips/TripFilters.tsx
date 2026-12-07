@@ -24,7 +24,6 @@ const tripTypes: { value: TripType; label: string }[] = [
   { value: 'weekend', label: 'Weekend' },
   { value: 'backpacking', label: 'Backpacking' },
   { value: 'roadtrip', label: 'Road Trip' },
-  { value: 'collab', label: 'Collab' },
 ]
 
 const difficulties: { value: Difficulty; label: string }[] = [

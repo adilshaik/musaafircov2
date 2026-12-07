@@ -11,7 +11,6 @@ const links = {
   ],
   Company: [
     { href: '/about', label: 'About Us' },
-    { href: '/move-and-mind', label: 'Move & Mind' },
     { href: '/contact', label: 'Contact' },
   ],
   Legal: [

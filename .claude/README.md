@@ -8,7 +8,7 @@
 
 ## 0. How to use this file
 
-- Treat the existing `index.html` and `move-mind-musaafir.html` as **visual mood references only**.
+- Treat the existing `index.html` as a **visual mood reference only**.
 - **Do not** copy raw HTML, inline `style=""` attributes, `<style>` blocks, `<script>` DOM logic, or inline `onclick`/event handlers into the new codebase.
 - Rebuild everything as clean, typed, reusable React components with Tailwind utility classes.
 - Reproduce the _feeling_ (earthy palette, generous spacing, immersive heroes, the "Safar · Log · Kahaniya" identity) — not the markup.
@@ -102,7 +102,7 @@ colors: {
 }
 ```
 
-- **Primary background:** `sand` (light pages) / `forest` (dark sections like Log, MoveAndMind).
+- **Primary background:** `sand` (light pages) / `forest` (dark sections like Log).
 - **Primary accent / CTAs:** `sunset` (`#D97706`).
 - **Body text on light:** `forest`. **Muted text:** `stone`.
 - **Radii:** cards `rounded-3xl` (≈24px), buttons/pills `rounded-full`, inputs `rounded-2xl`.
@@ -112,7 +112,7 @@ colors: {
 
 - **Display / headings:** Playfair Display (serif) — used italic for hero titles, regular for section headers.
 - **Body / UI:** Inter (sans-serif).
-- **Optional condensed accent** (numbers, dates, the MoveAndMind page): Bebas Neue.
+- **Optional condensed accent** (numbers, dates): Bebas Neue.
 
 Load via `next/font/google` in `app/fonts.ts`, expose as CSS variables (`--font-display`, `--font-sans`, `--font-accent`), and map them in Tailwind:
 
@@ -169,8 +169,6 @@ musaafirco/
 │   │   │   ├── page.tsx          ← Trips listing (filters)
 │   │   │   └── [slug]/
 │   │   │       └── page.tsx      ← Trip detail
-│   │   ├── move-and-mind/
-│   │   │   └── page.tsx          ← Collaboration page
 │   │   ├── about/
 │   │   │   └── page.tsx
 │   │   └── contact/
@@ -180,7 +178,6 @@ musaafirco/
 │   │   ├── layout/               ← navbar, footer, container, section
 │   │   ├── home/                 ← hero, featured-trips, why-us, destinations…
 │   │   ├── trips/                ← trip-card, trip-filters, itinerary, inclusions…
-│   │   ├── move-and-mind/        ← collab hero, pricing, registration-modal…
 │   │   └── shared/               ← testimonial-card, stat-band, cta-band, faq…
 │   ├── data/                     ← typed mock data (trips, testimonials, faqs)
 │   ├── lib/                      ← utils, formatters, fetchers (backend boundary)
@@ -208,14 +205,13 @@ Sections, top to bottom:
 5. **Community / group travel** — the "Log" idea: strangers who don't stay strangers.
 6. **Safety & guides** — certifications, ratios, emergency planning; this is a trust anchor, give it weight.
 7. **Testimonials (Kahaniya)** — `TestimonialCard` grid, one featured.
-8. **MoveAndMind collaboration highlight** — teaser band linking to `/move-and-mind`.
-9. **Newsletter / enquiry CTA**.
-10. **Footer**.
+8. **Newsletter / enquiry CTA**.
+9. **Footer**.
 
 ### Trips Listing (`/trips`)
 
 - Shows all trips with **filters**: destination, duration, price range, difficulty, region, start date, available slots, trip type.
-- Trip types: `trek | weekend | backpacking | roadtrip | collab`.
+- Trip types: `trek | weekend | backpacking | roadtrip`.
 - Responsive filter sidebar (collapsible drawer on mobile), results grid of `TripCard`.
 - Filtering is client-side over typed data now; structure it so it can swap to a server query later.
 
@@ -233,29 +229,6 @@ Sections:
 - FAQs (accordion)
 - Available dates (selectable)
 - Booking / enquiry CTA (sticky on desktop, fixed bar on mobile)
-
-### MoveAndMind Collaboration (`/move-and-mind`)
-
-A dedicated, **dark-themed** page reflecting both brands (forest/black base, sunset accents, Bebas Neue numerals).
-Purpose: present the collaboration as travel + movement + mindfulness + community + outdoor energy.
-Sections:
-
-- Hero (immersive, video or strong still)
-- Collaboration story (how MusaafirCo × MoveAndMind came together)
-- Upcoming collaboration events (dates, location, register)
-- What participants can expect (feature list: runs, travel, bonfire, captured memories)
-- Pricing / packages (e.g. Solo & Duo) with clear inclusions/exclusions
-- Gallery-style visual section (community reel)
-- Community / testimonial section
-- Registration CTA (multi-step modal: plan → details form → payment/confirm)
-
-Headline options:
-
-- _Run. Travel. Come Alive._
-- _Move Your Body. Free Your Mind. Explore India._
-- _Where Travel Meets Movement and Mindfulness._
-
-> MoveAndMind Instagram, screenshots, and any shared UI are **mood references only** — for tone, content, colors, photography direction, and layout ideas. Do **not** scrape, hotlink, or copy Instagram assets. Use original/licensed imagery in `public/images`.
 
 ### About (`/about`)
 
@@ -285,7 +258,6 @@ export type TripType =
   | 'weekend'
   | 'backpacking'
   | 'roadtrip'
-  | 'collab'
 export type Difficulty = 'easy' | 'moderate' | 'challenging' | 'tough'
 
 export interface ItineraryDay {
@@ -375,15 +347,11 @@ Build small, composable, reusable components. Suggested set:
 
 **Home (`components/home/`)**
 
-- `Hero`, `TripSearchBar`, `FeaturedTrips`, `WhyMusaafir`, `PopularDestinations`, `CommunityBand`, `SafetyGuides`, `Testimonials`, `CollabHighlight`, `NewsletterCTA`
+- `Hero`, `TripSearchBar`, `FeaturedTrips`, `WhyMusaafir`, `PopularDestinations`, `CommunityBand`, `SafetyGuides`, `Testimonials`, `NewsletterCTA`
 
 **Trips (`components/trips/`)**
 
 - `TripCard`, `TripFilters`, `TripGrid`, `TripHero`, `TripQuickFacts`, `Itinerary`, `InclusionsExclusions`, `ThingsToCarry`, `SafetyNotes`, `TripFAQ`, `DatePicker`, `BookingCTA`
-
-**MoveAndMind (`components/move-and-mind/`)**
-
-- `CollabHero`, `CollabStory`, `EventCard`, `ExpectationsGrid`, `PricingCards`, `IncExcGrid`, `CommunityReel`, `Manifesto`, `RegistrationModal` (multi-step)
 
 **Shared (`components/shared/`)**
 
@@ -404,7 +372,7 @@ Component rules:
 - Keep it subtle: opacity + small translate (≈20–30px), 0.3–0.7s, ease-out.
 - Stagger lists modestly (0.08–0.12s delay between items).
 - Always honour `prefers-reduced-motion` — disable transforms, keep instant opacity.
-- No infinite/looping decorative animations except a quiet hero zoom or the collab reel marquee.
+- No infinite/looping decorative animations except a quiet hero zoom.
 
 ---
 

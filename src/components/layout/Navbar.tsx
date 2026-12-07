@@ -27,9 +27,6 @@ export default function Navbar() {
 
   useEffect(() => setMenuOpen(false), [pathname])
 
-  // The Move&Mind collab page ships its own dedicated header (InauguralNav).
-  if (pathname.startsWith('/move-and-mind')) return null
-
   const isHome = pathname === '/'
   const transparent = isHome && !scrolled
 
