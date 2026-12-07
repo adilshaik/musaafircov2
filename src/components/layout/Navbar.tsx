@@ -3,9 +3,13 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import { useSession } from 'next-auth/react'
 import { Menu, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import Button from '@/components/ui/Button'
+import Avatar from '@/components/ui/Avatar'
+import ProfileMenu from '@/components/layout/ProfileMenu'
+import { signOutAction } from '@/lib/auth/actions'
 
 const navLinks = [
   { href: '/trips', label: 'Safar' },
@@ -15,8 +19,9 @@ const navLinks = [
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [openPath, setOpenPath] = useState<string | null>(null)
   const pathname = usePathname()
+  const { data: session, status } = useSession()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 48)
@@ -25,10 +30,12 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  useEffect(() => setMenuOpen(false), [pathname])
-
   const isHome = pathname === '/'
   const transparent = isHome && !scrolled
+  const user = session?.user
+  // Keyed to the pathname so any navigation (links, back/forward, sign-out) closes the drawer
+  const menuOpen = openPath === pathname
+  const closeMenu = () => setOpenPath(null)
 
   return (
     <header
@@ -42,14 +49,14 @@ export default function Navbar() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
-          <Link href="/" className="flex flex-col leading-none">
+          <Link href="/" className="flex flex-col leading-none" onClick={closeMenu}>
             <span
               className={cn(
                 'font-accent text-xl tracking-[0.08em] transition-colors',
                 transparent ? 'text-white' : 'text-sand'
               )}
             >
-              MOVE&amp;MIND <span className="text-sunset">×</span> MUSAAFIR
+              MUSAAFIR <span className="text-sunset">CO</span>
             </span>
             <span className="mt-1 text-[0.58rem] uppercase tracking-[0.28em] text-white/40">
               Safar • Log • Kahaniya
@@ -76,19 +83,24 @@ export default function Navbar() {
             ))}
           </nav>
 
-          <div className="hidden md:block">
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => (window.location.href = '/trips')}
-            >
-              Join a Batch
-            </Button>
+          <div className="hidden md:flex items-center">
+            {status === 'loading' ? (
+              <span
+                aria-hidden="true"
+                className="size-9 rounded-full bg-white/10 animate-pulse"
+              />
+            ) : user ? (
+              <ProfileMenu user={user} />
+            ) : (
+              <Button href="/signin" variant="primary" size="sm">
+                Sign in
+              </Button>
+            )}
           </div>
 
           {/* Mobile hamburger */}
           <button
-            onClick={() => setMenuOpen((v) => !v)}
+            onClick={() => setOpenPath(menuOpen ? null : pathname)}
             aria-label="Toggle menu"
             className={cn(
               'md:hidden p-2 rounded-full transition-colors cursor-pointer',
@@ -110,6 +122,7 @@ export default function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
+                onClick={closeMenu}
                 className={cn(
                   'px-4 py-3 rounded-2xl text-sm font-semibold transition-colors',
                   pathname.startsWith(link.href)
@@ -120,10 +133,41 @@ export default function Navbar() {
                 {link.label}
               </Link>
             ))}
-            <div className="mt-3">
-              <Button variant="primary" size="sm" fullWidth>
-                <Link href="/trips">Join a Batch</Link>
-              </Button>
+            <div className="mt-3 border-t border-white/10 pt-4">
+              {status === 'loading' ? (
+                <span
+                  aria-hidden="true"
+                  className="block h-10 rounded-full bg-white/10 animate-pulse"
+                />
+              ) : user ? (
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3 px-4">
+                    <Avatar
+                      name={user.name}
+                      email={user.email}
+                      image={user.image}
+                      className="size-10 shrink-0"
+                    />
+                    <div className="min-w-0">
+                      {user.name && (
+                        <p className="truncate text-sm font-semibold text-sand">{user.name}</p>
+                      )}
+                      {user.email && (
+                        <p className="truncate text-xs text-sand/60">{user.email}</p>
+                      )}
+                    </div>
+                  </div>
+                  <form action={signOutAction}>
+                    <Button type="submit" variant="outline" size="sm" fullWidth className="border-sand/40 text-sand hover:bg-sand hover:text-forest">
+                      Sign out
+                    </Button>
+                  </form>
+                </div>
+              ) : (
+                <Button href="/signin" variant="primary" size="sm" fullWidth onClick={closeMenu}>
+                  Sign in
+                </Button>
+              )}
             </div>
           </nav>
         </div>

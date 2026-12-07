@@ -20,6 +20,16 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Authentication & database setup
+
+Sign-in uses Auth.js (Google OAuth + email/password, JWT sessions); users and bookings live in Neon Postgres. Copy `.env.example` to `.env` and fill it in.
+
+1. **Google OAuth**: in Google Cloud Console configure the OAuth consent screen, then create an OAuth client ID of type "Web application". Add authorized redirect URIs `http://localhost:3000/api/auth/callback/google` and `https://<prod-domain>/api/auth/callback/google`. Copy the client ID and secret into `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`.
+2. **Auth secret**: run `npx auth secret` (or generate any long random string) and set `AUTH_SECRET`.
+3. **Database**: set `NEON_DB` to your Neon connection string, then run `npm run db:migrate` (idempotent).
+
+Passwords are stored only as bcrypt hashes (cost 12). Bookings are requests (status `pending`) that staff confirm; they are not instant confirmations. Never commit `.env`.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
