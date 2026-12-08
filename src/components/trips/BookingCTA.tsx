@@ -8,7 +8,7 @@ interface BookingCTAProps {
 }
 
 export default function BookingCTA({ trip }: BookingCTAProps) {
-  const nextDate = trip.dates.find((d) => d.slotsLeft > 0)
+  const nextDate = trip.dates[0]
   const bookHref = `/trips/${trip.slug}/book`
 
   return (
@@ -32,26 +32,12 @@ export default function BookingCTA({ trip }: BookingCTAProps) {
                   {formatDate(nextDate.startDate)}
                 </span>
               </p>
-              <p className="text-stone mt-1">
-                Slots left:{' '}
-                <span
-                  className={`font-semibold ${nextDate.slotsLeft <= 3 ? 'text-sunset' : 'text-forest'}`}
-                >
-                  {nextDate.slotsLeft} of {nextDate.slotsTotal}
-                </span>
-              </p>
             </div>
           )}
 
-          {nextDate ? (
-            <Button href={bookHref} variant="primary" size="md" fullWidth>
-              Book this trip
-            </Button>
-          ) : (
-            <Button variant="primary" size="md" fullWidth disabled>
-              Sold out
-            </Button>
-          )}
+          <Button href={bookHref} variant="primary" size="md" fullWidth>
+            Book this trip
+          </Button>
 
           <a
             href="https://wa.me/919876543210"
@@ -71,15 +57,9 @@ export default function BookingCTA({ trip }: BookingCTAProps) {
           <p className="text-xs text-stone">From</p>
           <p className="font-semibold text-forest">{formatPrice(trip.basePrice)}</p>
         </div>
-        {nextDate ? (
-          <Button href={bookHref} variant="primary" size="md">
-            Book now
-          </Button>
-        ) : (
-          <Button variant="primary" size="md" disabled>
-            Sold out
-          </Button>
-        )}
+        <Button href={bookHref} variant="primary" size="md">
+          Book now
+        </Button>
         <a
           href="https://wa.me/919876543210"
           target="_blank"

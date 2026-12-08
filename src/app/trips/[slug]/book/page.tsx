@@ -1,14 +1,21 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Container from '@/components/layout/Container'
+import PageHeader from '@/components/layout/PageHeader'
 import Button from '@/components/ui/Button'
-import BookingForm from '@/components/trips/BookingForm'
-import BookingSummary from '@/components/trips/BookingSummary'
+import BookingForm from '@/components/bookings/BookingForm'
+import DeparturePicker, { type DepartureChoice } from '@/components/bookings/DeparturePicker'
+import { getBookingFormConfig } from '@/data/booking-forms'
 import { requireUser } from '@/lib/auth/require-user'
+import { isDeparturePast } from '@/lib/bookings/departures'
+import { getBookingQuote, getDepartureAvailability } from '@/lib/bookings/queries'
 import { getTripBySlug } from '@/lib/trips'
+import { listSavedTravellers } from '@/lib/travellers/queries'
 
 interface BookPageProps {
   params: Promise<{ slug: string }>
+  searchParams: Promise<{ departure?: string | string[] }>
 }
 
 export async function generateMetadata({ params }: BookPageProps): Promise<Metadata> {
@@ -21,51 +28,82 @@ export async function generateMetadata({ params }: BookPageProps): Promise<Metad
   }
 }
 
-export default async function BookTripPage({ params }: BookPageProps) {
+export default async function BookTripPage({ params, searchParams }: BookPageProps) {
   const { slug } = await params
+  const { departure } = await searchParams
+  const departureParam = Array.isArray(departure) ? departure[0] : departure
+
   const trip = await getTripBySlug(slug)
   if (!trip) notFound()
 
-  const user = await requireUser(`/trips/${slug}/book`)
-  const soldOut = !trip.dates.some((d) => d.slotsLeft > 0)
+  const callback = `/trips/${slug}/book${departureParam ? `?departure=${encodeURIComponent(departureParam)}` : ''}`
+  const user = await requireUser(callback)
+
+  const availabilities = await Promise.all(trip.dates.map((date) => getDepartureAvailability(slug, date.id)))
+  const choices = trip.dates.flatMap<DepartureChoice>((date, index) => {
+    const availability = availabilities[index]
+    return availability
+      ? [{ availability, price: date.priceOverride ?? trip.basePrice, departed: isDeparturePast(date) }]
+      : []
+  })
+  const bookable = choices.filter((choice) => !choice.departed && choice.availability.seatsLeft > 0)
+  const chosen = bookable.find((choice) => choice.availability.departureId === departureParam)
+
+  const [quote, config, savedTravellers] = chosen
+    ? await Promise.all([
+        getBookingQuote(slug, chosen.availability.departureId, 1),
+        getBookingFormConfig(slug),
+        listSavedTravellers(user.id),
+      ])
+    : [null, null, null]
 
   return (
     <>
-      <div className="bg-forest pt-28 pb-12">
-        <Container>
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-sunset mb-3 font-sans">
-            Book your spot
-          </p>
-          <h1 className="font-display text-3xl md:text-5xl font-bold text-sand">
-            {trip.title}
-          </h1>
-        </Container>
-      </div>
+      <PageHeader label="Book your spot" title={trip.title} />
 
       <div className="bg-sand py-10 md:py-16">
         <Container>
-          <div className="grid items-start gap-8 lg:grid-cols-5">
-            <aside className="lg:col-span-2 lg:sticky lg:top-24">
-              <BookingSummary trip={trip} />
-            </aside>
-            <div className="lg:col-span-3">
-              {soldOut ? (
-                <div className="rounded-3xl bg-white p-8 text-center">
-                  <h2 className="font-display text-2xl font-bold text-forest">
-                    This trip is sold out
-                  </h2>
-                  <p className="mt-2 text-stone">
-                    All batches are full right now. Have a look at our other trips.
-                  </p>
-                  <Button href="/trips" className="mt-6">
-                    Explore trips
-                  </Button>
-                </div>
-              ) : (
-                <BookingForm trip={trip} user={{ name: user.name, email: user.email }} />
-              )}
+          {bookable.length === 0 ? (
+            <div className="mx-auto max-w-xl rounded-3xl bg-white p-8 text-center">
+              <h2 className="font-display text-2xl font-bold text-forest">
+                No batches are open for booking
+              </h2>
+              <p className="mt-2 text-stone">
+                Every batch is full or has already left. Have a look at our other trips.
+              </p>
+              <Button href="/trips" className="mt-6">
+                Explore trips
+              </Button>
             </div>
-          </div>
+          ) : quote && config && savedTravellers && chosen ? (
+            <div className="space-y-6">
+              <p className="text-sm text-stone">
+                Batch:{' '}
+                <span className="font-semibold text-forest">{chosen.availability.label}</span>{' '}
+                ({chosen.availability.seatsLeft} seats left).{' '}
+                <Link
+                  href={`/trips/${slug}/book`}
+                  className="font-semibold text-sunset-dark underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset"
+                >
+                  Change batch
+                </Link>
+              </p>
+              <BookingForm
+                key={chosen.availability.departureId}
+                quote={quote}
+                userName={user.name}
+                savedTravellers={savedTravellers}
+                travellerFields={config.travellerFields}
+                tripFields={config.tripFields}
+                terms={config.terms}
+              />
+            </div>
+          ) : (
+            <div className="mx-auto max-w-xl space-y-4">
+              <h2 className="font-display text-2xl font-bold text-forest">Choose your batch</h2>
+              <DeparturePicker tripSlug={slug} choices={choices} />
+            </div>
+          )}
         </Container>
       </div>
     </>

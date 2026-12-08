@@ -126,22 +126,22 @@ export const trips: Trip[] = [
     dates: [
       {
         id: 'kk-jan-1',
-        startDate: '2026-01-10',
-        endDate: '2026-01-15',
+        startDate: '2027-01-10',
+        endDate: '2027-01-15',
         slotsTotal: 12,
         slotsLeft: 4,
       },
       {
         id: 'kk-jan-2',
-        startDate: '2026-01-24',
-        endDate: '2026-01-29',
+        startDate: '2027-01-24',
+        endDate: '2027-01-29',
         slotsTotal: 12,
         slotsLeft: 8,
       },
       {
         id: 'kk-feb-1',
-        startDate: '2026-02-07',
-        endDate: '2026-02-12',
+        startDate: '2027-02-07',
+        endDate: '2027-02-12',
         slotsTotal: 12,
         slotsLeft: 12,
       },
@@ -231,15 +231,15 @@ export const trips: Trip[] = [
     dates: [
       {
         id: 'tr-jan-1',
-        startDate: '2026-01-16',
-        endDate: '2026-01-18',
+        startDate: '2027-01-16',
+        endDate: '2027-01-18',
         slotsTotal: 10,
         slotsLeft: 6,
       },
       {
         id: 'tr-feb-1',
-        startDate: '2026-02-20',
-        endDate: '2026-02-22',
+        startDate: '2027-02-20',
+        endDate: '2027-02-22',
         slotsTotal: 10,
         slotsLeft: 10,
       },
@@ -319,15 +319,15 @@ export const trips: Trip[] = [
     dates: [
       {
         id: 'ka-jan-1',
-        startDate: '2026-01-09',
-        endDate: '2026-01-11',
+        startDate: '2027-01-09',
+        endDate: '2027-01-11',
         slotsTotal: 15,
         slotsLeft: 7,
       },
       {
         id: 'ka-jan-2',
-        startDate: '2026-01-23',
-        endDate: '2026-01-25',
+        startDate: '2027-01-23',
+        endDate: '2027-01-25',
         slotsTotal: 15,
         slotsLeft: 12,
       },
@@ -466,15 +466,15 @@ export const trips: Trip[] = [
     dates: [
       {
         id: 'sp-jun-1',
-        startDate: '2026-06-20',
-        endDate: '2026-06-28',
+        startDate: '2027-06-20',
+        endDate: '2027-06-28',
         slotsTotal: 8,
         slotsLeft: 3,
       },
       {
         id: 'sp-jul-1',
-        startDate: '2026-07-18',
-        endDate: '2026-07-26',
+        startDate: '2027-07-18',
+        endDate: '2027-07-26',
         slotsTotal: 8,
         slotsLeft: 8,
       },
@@ -553,15 +553,15 @@ export const trips: Trip[] = [
     dates: [
       {
         id: 'co-jan-1',
-        startDate: '2026-01-23',
-        endDate: '2026-01-25',
+        startDate: '2027-01-23',
+        endDate: '2027-01-25',
         slotsTotal: 12,
         slotsLeft: 5,
       },
       {
         id: 'co-feb-1',
-        startDate: '2026-02-13',
-        endDate: '2026-02-15',
+        startDate: '2027-02-13',
+        endDate: '2027-02-15',
         slotsTotal: 12,
         slotsLeft: 10,
       },
@@ -648,15 +648,15 @@ export const trips: Trip[] = [
     dates: [
       {
         id: 'ga-jan-1',
-        startDate: '2026-01-15',
-        endDate: '2026-01-18',
+        startDate: '2027-01-15',
+        endDate: '2027-01-18',
         slotsTotal: 15,
         slotsLeft: 9,
       },
       {
         id: 'ga-feb-1',
-        startDate: '2026-02-12',
-        endDate: '2026-02-15',
+        startDate: '2027-02-12',
+        endDate: '2027-02-15',
         slotsTotal: 15,
         slotsLeft: 14,
       },

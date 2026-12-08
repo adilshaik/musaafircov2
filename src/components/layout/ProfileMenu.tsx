@@ -1,14 +1,18 @@
 'use client'
 
 import { useEffect, useId, useRef, useState } from 'react'
+import Link from 'next/link'
 import { LogOut } from 'lucide-react'
 import Avatar from '@/components/ui/Avatar'
+import { getAccountLinks } from '@/components/layout/accountLinks'
 import { signOutAction } from '@/lib/auth/actions'
+import type { UserRole } from '@/types/roles'
 
 interface ProfileMenuUser {
   name?: string | null
   email?: string | null
   image?: string | null
+  role?: UserRole
 }
 
 interface ProfileMenuProps {
@@ -73,6 +77,18 @@ export default function ProfileMenu({ user }: ProfileMenuProps) {
               <p className="truncate text-xs text-stone">{user.email}</p>
             )}
           </div>
+          <nav aria-label="Account" className="border-t border-stone/10 py-2">
+            {getAccountLinks(user.role).map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setOpen(false)}
+                className="block rounded-xl px-3 py-2 text-sm font-semibold text-forest transition-colors hover:bg-sand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
           <form action={signOutAction} className="border-t border-stone/10 pt-2">
             <button
               type="submit"

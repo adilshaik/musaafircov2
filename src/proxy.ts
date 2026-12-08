@@ -17,5 +17,11 @@ const { auth } = NextAuth({
 export const proxy = auth
 
 export const config = {
-  matcher: ['/trips/:slug/book', '/trips/:slug/book/:path*'],
+  matcher: [
+    '/trips/:slug/book',
+    '/trips/:slug/book/:path*',
+    '/admin/:path*',
+    '/account/:path*',
+    '/bookings/:path*',
+  ],
 }

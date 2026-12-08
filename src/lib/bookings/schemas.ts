@@ -1,42 +1,34 @@
 import { z } from 'zod'
+import { MAX_TRAVELLERS_PER_BOOKING } from '@/lib/bookings/departures'
 
-const phoneField = z
-  .string()
-  .trim()
-  .regex(/^\+?[\d\s-]+$/, 'Enter a valid phone number.')
-  .transform((value) => {
-    const digits = value.replace(/\D/g, '')
-    return value.startsWith('+') ? `+${digits}` : digits
-  })
-  .refine(
-    (value) => {
-      const length = value.replace(/\D/g, '').length
-      return length >= 10 && length <= 15
-    },
-    'Phone number must have 10 to 15 digits.',
-  )
+const detailsSchema = z
+  .record(z.string(), z.unknown())
+  .refine((record) => Object.keys(record).length <= 50, 'Too many fields.')
 
-export const bookingSchema = z.object({
+/** Either a saved profile of the signed-in user, or fresh answers (optionally saved to the profile). */
+export const selectedTravellerSchema = z.union([
+  z.object({ savedTravellerId: z.uuid() }),
+  z.object({ details: detailsSchema, save: z.boolean().default(false) }),
+])
+
+export const createBookingInputSchema = z.object({
   tripSlug: z.string().trim().min(1).max(120),
   departureId: z.string().trim().min(1).max(120),
-  travellers: z.coerce
-    .number()
-    .int('Travellers must be a whole number.')
-    .min(1, 'At least 1 traveller is required.')
-    .max(12, 'You can book up to 12 travellers at once.'),
-  phone: phoneField,
-  emergencyContactName: z
-    .string()
-    .trim()
-    .min(2, 'Enter the emergency contact name.')
-    .max(80),
-  emergencyContactPhone: phoneField,
-  notes: z
-    .string()
-    .trim()
-    .max(500, 'Notes must be at most 500 characters.')
-    .optional()
-    .transform((value) => value || undefined),
+  travellers: z
+    .array(selectedTravellerSchema)
+    .min(1, 'Add at least one traveller.')
+    .max(MAX_TRAVELLERS_PER_BOOKING, `You can book up to ${MAX_TRAVELLERS_PER_BOOKING} travellers at once.`),
+  tripAnswers: detailsSchema.default({}),
+  termsAccepted: z.literal(true, 'You must accept the terms to continue.'),
 })
 
-export type BookingInput = z.infer<typeof bookingSchema>
+export type CreateBookingInput = z.input<typeof createBookingInputSchema>
+export type SelectedTraveller = z.infer<typeof selectedTravellerSchema>
+
+export const bookingIdSchema = z.uuid()
+
+export const transactionIdSchema = z
+  .string()
+  .trim()
+  .transform((value) => value.toUpperCase())
+  .pipe(z.string().regex(/^[A-Z0-9]{6,40}$/, 'Enter the 6 to 40 character transaction ID (letters and numbers only).'))

@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import Button from '@/components/ui/Button'
 import Avatar from '@/components/ui/Avatar'
 import ProfileMenu from '@/components/layout/ProfileMenu'
+import { getAccountLinks } from '@/components/layout/accountLinks'
 import { signOutAction } from '@/lib/auth/actions'
 
 const navLinks = [
@@ -156,6 +157,18 @@ export default function Navbar() {
                         <p className="truncate text-xs text-sand/60">{user.email}</p>
                       )}
                     </div>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    {getAccountLinks(user.role).map((link) => (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        onClick={closeMenu}
+                        className="rounded-2xl px-4 py-3 text-sm font-semibold text-sand/80 transition-colors hover:bg-white/5 hover:text-sand"
+                      >
+                        {link.label}
+                      </Link>
+                    ))}
                   </div>
                   <form action={signOutAction}>
                     <Button type="submit" variant="outline" size="sm" fullWidth className="border-sand/40 text-sand hover:bg-sand hover:text-forest">
