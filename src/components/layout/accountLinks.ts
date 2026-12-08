@@ -10,8 +10,11 @@ const USER_LINKS: AccountLink[] = [
   { href: '/account/travellers', label: 'Saved travellers' },
 ]
 
-const ADMIN_LINK: AccountLink = { href: '/admin', label: 'Admin' }
+const ADMIN_LINKS: AccountLink[] = [
+  { href: '/admin', label: 'Admin' },
+  { href: '/admin/users', label: 'Users' },
+]
 
 export function getAccountLinks(role?: UserRole): AccountLink[] {
-  return role === UserRole.Admin ? [...USER_LINKS, ADMIN_LINK] : USER_LINKS
+  return role === UserRole.Admin ? [...USER_LINKS, ...ADMIN_LINKS] : USER_LINKS
 }

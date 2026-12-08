@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { auth } from '@/auth'
+import { sessionUserExists } from '@/lib/auth/require-user'
 import { DEFAULT_SIGN_IN_REDIRECT, safeCallbackUrl } from '@/lib/auth/safe-redirect'
 import Container from '@/components/layout/Container'
 import Alert from '@/components/ui/Alert'
@@ -31,7 +32,7 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
   )
 
   const session = await auth()
-  if (session?.user) redirect(callbackUrl)
+  if (session?.user?.id && (await sessionUserExists(session.user.id))) redirect(callbackUrl)
 
   const fromBooking = callbackUrl.includes('/book')
   const hasError = Boolean(firstValue(params.error))
