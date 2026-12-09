@@ -7,10 +7,10 @@ import Button from '@/components/ui/Button'
 import AdminBookingCard from '@/components/admin/AdminBookingCard'
 import GroupDiscountsEditor from '@/components/admin/GroupDiscountsEditor'
 import { BOOKING_STATUS_LABELS } from '@/components/bookings/status'
-import { getBookingFormConfig } from '@/data/booking-forms'
 import { requireAdmin } from '@/lib/auth/require-admin'
+import { getTripBookingConfig } from '@/lib/bookings/config'
 import { getGroupDiscounts, listBookingsForTrip } from '@/lib/bookings/queries'
-import { getTripBySlug } from '@/lib/trips'
+import { getTripForAdmin } from '@/lib/trips'
 import { BOOKING_STATUSES, type BookingStatus } from '@/types/booking'
 
 interface AdminTripPageProps {
@@ -39,7 +39,7 @@ export default async function AdminTripPage({ params, searchParams }: AdminTripP
   const { slug } = await params
   const query = await searchParams
 
-  const trip = await getTripBySlug(slug)
+  const trip = await getTripForAdmin(slug)
   if (!trip) notFound()
 
   const departureParam = firstValue(query.departure)
@@ -49,7 +49,7 @@ export default async function AdminTripPage({ params, searchParams }: AdminTripP
 
   const [bookings, config, tiers] = await Promise.all([
     listBookingsForTrip(slug, departureId),
-    getBookingFormConfig(slug),
+    getTripBookingConfig(slug),
     getGroupDiscounts(slug),
   ])
 
@@ -63,12 +63,17 @@ export default async function AdminTripPage({ params, searchParams }: AdminTripP
       <PageHeader label="Admin" title={trip.title} />
       <div className="bg-sand py-10 md:py-16">
         <Container className="space-y-12">
-          <Link
-            href="/admin"
-            className="inline-block text-sm font-semibold text-sunset-dark underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset"
-          >
-            Back to overview
-          </Link>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Link
+              href="/admin/trips"
+              className="text-sm font-semibold text-sunset-dark underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset"
+            >
+              Back to trips
+            </Link>
+            <Button href={`/admin/trips/${slug}/edit`} variant="outline" size="sm">
+              Edit trip
+            </Button>
+          </div>
 
           <section aria-labelledby="bookings-heading" className="space-y-5">
             <h2 id="bookings-heading" className="font-display text-2xl font-bold text-forest">

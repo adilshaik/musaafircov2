@@ -15,7 +15,8 @@ export default function Itinerary({ days }: ItineraryProps) {
   const toggle = (day: number) =>
     setExpanded((prev) => {
       const next = new Set(prev)
-      next.has(day) ? next.delete(day) : next.add(day)
+      if (next.has(day)) next.delete(day)
+      else next.add(day)
       return next
     })
 
@@ -37,7 +38,7 @@ export default function Itinerary({ days }: ItineraryProps) {
                 <p className="text-xs text-stone font-semibold uppercase tracking-wider mb-0.5">
                   Day {day.day}
                 </p>
-                <p className="font-semibold text-forest truncate">{day.title}</p>
+                <p className="font-semibold text-forest wrap-break-word">{day.title}</p>
               </div>
               <ChevronDown
                 size={18}
@@ -50,30 +51,28 @@ export default function Itinerary({ days }: ItineraryProps) {
 
             <div
               className={cn(
-                'overflow-hidden transition-all duration-300',
-                isOpen ? 'max-h-96' : 'max-h-0'
+                'grid transition-[grid-template-rows] duration-300',
+                isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
               )}
             >
-              <div className="px-5 pb-5 space-y-4 border-t border-stone/10">
-                <p className="text-stone leading-relaxed text-sm pt-4">
-                  {day.description}
-                </p>
-                {(day.meals && day.meals.length > 0) || day.stay ? (
-                  <div className="flex flex-wrap gap-4 text-xs text-stone">
-                    {day.meals && day.meals.length > 0 && (
-                      <span className="flex items-center gap-1.5">
-                        <Utensils size={12} />
-                        {day.meals.join(' · ')}
-                      </span>
-                    )}
-                    {day.stay && (
-                      <span className="flex items-center gap-1.5">
-                        <Home size={12} />
-                        {day.stay}
-                      </span>
-                    )}
-                  </div>
-                ) : null}
+              <div className="min-h-0 overflow-hidden">
+                <div className="space-y-4 border-t border-stone/10 px-5 pb-5">
+                  <p className="pt-4 text-sm leading-relaxed text-stone whitespace-pre-line wrap-break-word">
+                    {day.description}
+                  </p>
+                  {day.meals && day.meals.length > 0 && (
+                    <p className="flex items-center gap-1.5 text-xs text-stone">
+                      <Utensils size={12} />
+                      {day.meals.join(' · ')}
+                    </p>
+                  )}
+                  {day.stay && (
+                    <p className="flex items-center gap-1.5 text-xs text-stone wrap-break-word">
+                      <Home size={12} className="shrink-0" />
+                      {day.stay}
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
           </div>

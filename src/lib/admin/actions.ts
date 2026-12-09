@@ -9,7 +9,7 @@ import { getBookingForAdmin } from '@/lib/bookings/queries'
 import { bookingIdSchema } from '@/lib/bookings/schemas'
 import { toFieldErrors } from '@/lib/form-errors'
 import { travellerDisplayName } from '@/lib/forms/types'
-import { getTripBySlug } from '@/lib/trips'
+import { getTripBookingSettings } from '@/lib/trips'
 import type { ActionState } from '@/types/booking'
 
 const GENERIC_ERROR = 'Something went wrong. Please try again.'
@@ -106,7 +106,7 @@ export async function setGroupDiscountsAction(
   tiers: unknown,
 ): Promise<ActionState> {
   await requireAdmin()
-  if (!(await getTripBySlug(tripSlug))) return { error: 'Trip not found.' }
+  if (!(await getTripBookingSettings(tripSlug))) return { error: 'Trip not found.' }
   const parsed = tiersSchema.safeParse(tiers)
   if (!parsed.success) {
     const fieldErrors = toFieldErrors(parsed.error)

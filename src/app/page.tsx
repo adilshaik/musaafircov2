@@ -10,6 +10,8 @@ import Testimonials from '@/components/home/Testimonials'
 import NewsletterCTA from '@/components/home/NewsletterCTA'
 import StatBand from '@/components/shared/StatBand'
 
+export const dynamic = 'force-dynamic'
+
 const stats = [
   { value: '60+', label: 'Trips completed' },
   { value: '800+', label: 'Happy travellers' },

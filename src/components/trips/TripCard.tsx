@@ -1,11 +1,11 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
 import { Calendar, Clock, MapPin } from 'lucide-react'
 import { motion } from 'framer-motion'
 import type { Trip } from '@/types/trip'
 import Badge from '@/components/ui/Badge'
+import SafeImage from '@/components/ui/SafeImage'
 import { formatPrice } from '@/lib/utils'
 
 const difficultyColor: Record<Trip['difficulty'], 'default' | 'sunset' | 'forest' | 'stone'> = {
@@ -35,12 +35,11 @@ export default function TripCard({ trip }: TripCardProps) {
         <div className="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-[0_20px_60px_rgba(26,36,33,0.15)] transition-shadow duration-300 flex flex-col h-full">
           {/* Image */}
           <div className="relative aspect-4/3 overflow-hidden shrink-0">
-            <Image
+            <SafeImage
               src={trip.heroImage}
               alt={trip.title}
-              fill
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+              className="transition-transform duration-500 group-hover:scale-105"
             />
             <div className="absolute top-3 left-3 flex gap-2">
               <Badge variant="forest">{typeLabel[trip.type]}</Badge>
@@ -50,7 +49,7 @@ export default function TripCard({ trip }: TripCardProps) {
           {/* Content */}
           <div className="p-5 flex flex-col flex-1">
             <div className="flex items-start justify-between gap-2 mb-2">
-              <h3 className="font-display font-semibold text-forest text-lg leading-snug">
+              <h3 className="font-display font-semibold text-forest text-lg leading-snug wrap-break-word min-w-0">
                 {trip.title}
               </h3>
               <Badge variant={difficultyColor[trip.difficulty]} className="shrink-0 capitalize">

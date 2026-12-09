@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { auth } from '@/auth'
-import { getBookingFormConfig } from '@/data/booking-forms'
+import { getTripBookingConfig } from '@/lib/bookings/config'
 import { sql, transaction } from '@/lib/db'
 import { sendBookingReceivedEmail } from '@/lib/email/booking-emails'
 import { toFieldErrors } from '@/lib/form-errors'
@@ -91,7 +91,7 @@ export async function createBookingAction(input: unknown): Promise<ActionState> 
   if (!found) return { error: 'This departure is no longer available.' }
   if (isDeparturePast(found.departure)) return { error: 'This departure has already started.' }
 
-  const config = await getBookingFormConfig(tripSlug)
+  const config = await getTripBookingConfig(tripSlug)
   const travellerSchema = buildSchema(config.travellerFields)
   const fieldErrors: Record<string, string[]> = {}
 

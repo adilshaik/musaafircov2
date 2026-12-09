@@ -2,7 +2,7 @@ import 'server-only'
 import { sql } from '@/lib/db'
 import { toIso, toIsoOrNull } from '@/lib/db-values'
 import { requireAdmin } from '@/lib/auth/require-admin'
-import { getBookingFormConfig } from '@/data/booking-forms'
+import { getTripBookingConfig } from '@/lib/bookings/config'
 import {
   BOOKING_HOLD_MINUTES,
   MAX_TRAVELLERS_PER_BOOKING,
@@ -13,7 +13,7 @@ import {
 import { computePricing, rupeesToPaise } from '@/lib/bookings/pricing'
 import { bookingIdSchema } from '@/lib/bookings/schemas'
 import type { FormValues } from '@/lib/forms/types'
-import { getAllTrips, getTripBySlug } from '@/lib/trips'
+import { getAllTripsUnfiltered, getTripBySlug } from '@/lib/trips'
 import type {
   AdminDepartureSummary,
   AdminTripSummary,
@@ -91,7 +91,7 @@ export async function getBookingQuote(
   const found = await getBookableDeparture(tripSlug, departureId)
   if (!found) return null
   const [config, tiers, availability] = await Promise.all([
-    getBookingFormConfig(tripSlug),
+    getTripBookingConfig(tripSlug),
     getGroupDiscounts(tripSlug),
     getDepartureAvailability(tripSlug, departureId),
   ])
@@ -172,7 +172,7 @@ async function selectBookings(filter: BookingFilter): Promise<Booking[]> {
     ORDER BY b.created_at DESC
   `) as BookingRow[]
 
-  const trips = new Map((await getAllTrips()).map((trip) => [trip.slug, trip]))
+  const trips = new Map((await getAllTripsUnfiltered()).map((trip) => [trip.slug, trip]))
   const now = Date.now()
   return rows.map((row) => {
     const trip = trips.get(row.trip_slug)
@@ -282,7 +282,7 @@ export async function listTripsWithBookingCounts(): Promise<AdminTripSummary[]> 
   `) as DepartureAggregateRow[]
 
   const byDeparture = new Map(rows.map((row) => [`${row.trip_slug}/${row.departure_id}`, row]))
-  return (await getAllTrips()).map((trip) => {
+  return (await getAllTripsUnfiltered()).map((trip) => {
     const departures = trip.dates.map((departure) =>
       summarizeDeparture(departure, byDeparture.get(`${trip.slug}/${departure.id}`)),
     )

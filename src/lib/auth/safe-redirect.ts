@@ -1,6 +1,7 @@
 // Where a user lands after signing in when nothing sent them here to return
-// somewhere specific (e.g. the header's Sign in button): the list of batches.
-export const DEFAULT_SIGN_IN_REDIRECT = '/trips'
+// somewhere specific (e.g. the header's Sign in button). That page picks the
+// destination by role: admins to the dashboard, everyone else to the home page.
+export const DEFAULT_SIGN_IN_REDIRECT = '/post-signin'
 
 const AUTH_PATHS = ['/signin', '/api/auth']
 

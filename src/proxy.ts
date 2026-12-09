@@ -22,6 +22,7 @@ export const config = {
     '/trips/:slug/book/:path*',
     '/admin/:path*',
     '/account/:path*',
+    '/post-signin',
     '/bookings/:path*',
   ],
 }

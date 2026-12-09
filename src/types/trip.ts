@@ -39,3 +39,16 @@ export interface Trip {
   dates: TripDate[]
   featured?: boolean
 }
+
+export type TripStatus = 'draft' | 'published'
+
+/** A trip as the admin sees it: the public shape plus workflow and booking-form fields. */
+export interface AdminTrip extends Trip {
+  status: TripStatus
+  gstPercent: number
+  /** Ordered clause strings, a snapshot copied from the template at save time. */
+  terms: string[]
+  termsTemplateId: string | null
+  createdAt: string
+  updatedAt: string
+}

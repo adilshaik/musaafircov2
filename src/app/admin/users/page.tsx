@@ -47,7 +47,7 @@ export default async function AdminUsersPage({ searchParams }: AdminUsersPagePro
       <div className="bg-sand py-10 md:py-16">
         <Container className="space-y-6">
           <Link
-            href="/admin"
+            href="/admin/dashboard"
             className="inline-block text-sm font-semibold text-sunset-dark underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset"
           >
             Back to overview

@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 import Button from '@/components/ui/Button'
 import Avatar from '@/components/ui/Avatar'
 import ProfileMenu from '@/components/layout/ProfileMenu'
-import { getAccountLinks } from '@/components/layout/accountLinks'
+import { getAccountLinks, getAdminNavLinks } from '@/components/layout/accountLinks'
 import { signOutAction } from '@/lib/auth/actions'
 
 const navLinks = [
@@ -34,6 +34,8 @@ export default function Navbar() {
   const isHome = pathname === '/'
   const transparent = isHome && !scrolled
   const user = session?.user
+  const primaryLinks = [...navLinks, ...getAdminNavLinks(user?.role)]
+  const primaryHrefs = new Set(primaryLinks.map((link) => link.href))
   // Keyed to the pathname so any navigation (links, back/forward, sign-out) closes the drawer
   const menuOpen = openPath === pathname
   const closeMenu = () => setOpenPath(null)
@@ -66,7 +68,7 @@ export default function Navbar() {
 
           {/* Desktop nav */}
           <nav className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) => (
+            {primaryLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -119,7 +121,7 @@ export default function Navbar() {
       {menuOpen && (
         <div className="md:hidden bg-forest border-t border-white/10">
           <nav className="flex flex-col px-4 py-4 gap-1">
-            {navLinks.map((link) => (
+            {primaryLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -159,7 +161,9 @@ export default function Navbar() {
                     </div>
                   </div>
                   <div className="flex flex-col gap-1">
-                    {getAccountLinks(user.role).map((link) => (
+                    {getAccountLinks(user.role)
+                      .filter((link) => !primaryHrefs.has(link.href))
+                      .map((link) => (
                       <Link
                         key={link.href}
                         href={link.href}

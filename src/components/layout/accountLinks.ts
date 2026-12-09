@@ -10,11 +10,21 @@ const USER_LINKS: AccountLink[] = [
   { href: '/account/travellers', label: 'Saved travellers' },
 ]
 
-const ADMIN_LINKS: AccountLink[] = [
-  { href: '/admin', label: 'Admin' },
+const ADMIN_NAV_LINKS: AccountLink[] = [
+  { href: '/admin/dashboard', label: 'Dashboard' },
   { href: '/admin/users', label: 'Users' },
 ]
 
+const ADMIN_MENU_LINKS: AccountLink[] = [
+  ...ADMIN_NAV_LINKS,
+  { href: '/admin/trips', label: 'Trips' },
+  { href: '/admin/terms', label: 'Terms templates' },
+]
+
+export function getAdminNavLinks(role?: UserRole): AccountLink[] {
+  return role === UserRole.Admin ? ADMIN_NAV_LINKS : []
+}
+
 export function getAccountLinks(role?: UserRole): AccountLink[] {
-  return role === UserRole.Admin ? [...USER_LINKS, ...ADMIN_LINKS] : USER_LINKS
+  return role === UserRole.Admin ? [...ADMIN_MENU_LINKS, ...USER_LINKS] : USER_LINKS
 }

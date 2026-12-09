@@ -6,8 +6,8 @@ import PageHeader from '@/components/layout/PageHeader'
 import Button from '@/components/ui/Button'
 import BookingForm from '@/components/bookings/BookingForm'
 import DeparturePicker, { type DepartureChoice } from '@/components/bookings/DeparturePicker'
-import { getBookingFormConfig } from '@/data/booking-forms'
 import { requireUser } from '@/lib/auth/require-user'
+import { getTripBookingConfig } from '@/lib/bookings/config'
 import { isDeparturePast } from '@/lib/bookings/departures'
 import { getBookingQuote, getDepartureAvailability } from '@/lib/bookings/queries'
 import { getTripBySlug } from '@/lib/trips'
@@ -52,7 +52,7 @@ export default async function BookTripPage({ params, searchParams }: BookPagePro
   const [quote, config, savedTravellers] = chosen
     ? await Promise.all([
         getBookingQuote(slug, chosen.availability.departureId, 1),
-        getBookingFormConfig(slug),
+        getTripBookingConfig(slug),
         listSavedTravellers(user.id),
       ])
     : [null, null, null]
