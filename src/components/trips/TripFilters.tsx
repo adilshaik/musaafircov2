@@ -33,24 +33,17 @@ const difficulties: { value: Difficulty; label: string }[] = [
   { value: 'tough', label: 'Tough' },
 ]
 
-const regions = [
-  'Himachal Pradesh',
-  'Uttarakhand',
-  'Rajasthan',
-  'Goa',
-  'Karnataka',
-  'Ladakh',
-]
-
 const selectClass =
   'w-full rounded-xl border border-stone/20 bg-white px-3.5 py-2.5 text-sm text-forest appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-sunset/40 focus:border-sunset transition-colors hover:border-stone/40'
 
 interface TripFiltersProps {
   filters: Filters
   onChange: (f: Filters) => void
+  /** Regions of the trips on offer. */
+  regions: string[]
 }
 
-export default function TripFilters({ filters, onChange }: TripFiltersProps) {
+export default function TripFilters({ filters, onChange, regions }: TripFiltersProps) {
   const hasActive =
     filters.search !== '' ||
     filters.type !== '' ||

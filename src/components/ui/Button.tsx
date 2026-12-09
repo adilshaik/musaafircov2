@@ -1,14 +1,23 @@
+import Link from 'next/link'
+import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
-import { ButtonHTMLAttributes, forwardRef } from 'react'
 
 type Variant = 'primary' | 'outline' | 'ghost'
 type Size = 'sm' | 'md' | 'lg'
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonOwnProps {
   variant?: Variant
   size?: Size
   fullWidth?: boolean
 }
+
+type ButtonAsButtonProps = ButtonOwnProps &
+  ComponentProps<'button'> & { href?: undefined }
+
+type ButtonAsLinkProps = ButtonOwnProps &
+  Omit<ComponentProps<typeof Link>, 'className'> & { className?: string }
+
+type ButtonProps = ButtonAsButtonProps | ButtonAsLinkProps
 
 const variantClasses: Record<Variant, string> = {
   primary:
@@ -24,37 +33,24 @@ const sizeClasses: Record<Size, string> = {
   lg: 'px-8 py-4 text-lg',
 }
 
-const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  (
-    {
-      variant = 'primary',
-      size = 'md',
-      fullWidth = false,
-      className,
-      children,
-      disabled,
-      ...props
-    },
-    ref
-  ) => {
-    return (
-      <button
-        ref={ref}
-        disabled={disabled}
-        className={cn(
-          'inline-flex items-center justify-center gap-2 rounded-full font-sans font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none cursor-pointer',
-          variantClasses[variant],
-          sizeClasses[size],
-          fullWidth && 'w-full',
-          className
-        )}
-        {...props}
-      >
-        {children}
-      </button>
-    )
-  }
-)
+export default function Button({
+  variant = 'primary',
+  size = 'md',
+  fullWidth = false,
+  className,
+  ...rest
+}: ButtonProps) {
+  const classes = cn(
+    'inline-flex items-center justify-center gap-2 rounded-full font-sans font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none cursor-pointer',
+    variantClasses[variant],
+    sizeClasses[size],
+    fullWidth && 'w-full',
+    className
+  )
 
-Button.displayName = 'Button'
-export default Button
+  if (rest.href !== undefined) {
+    return <Link {...rest} className={classes} />
+  }
+
+  return <button {...rest} className={classes} />
+}

@@ -22,6 +22,8 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         <textarea
           ref={ref}
           id={textareaId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${textareaId}-error` : undefined}
           rows={4}
           className={cn(
             'w-full rounded-2xl border border-stone/30 bg-white px-4 py-3 text-forest placeholder:text-stone/60 focus:outline-none focus:ring-2 focus:ring-sunset focus:border-transparent transition-all resize-none',
@@ -30,7 +32,11 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           )}
           {...props}
         />
-        {error && <p className="text-xs text-red-500">{error}</p>}
+        {error && (
+          <p id={`${textareaId}-error`} role="alert" className="text-xs text-red-600">
+            {error}
+          </p>
+        )}
       </div>
     )
   }

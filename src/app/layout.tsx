@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { inter, playfairDisplay, bebasNeue } from '@/fonts'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
+import Providers from '@/components/providers/Providers'
 import Analytics from '@/components/ui/Analytics'
 import './globals.css'
 
@@ -25,9 +26,11 @@ export default function RootLayout({
       className={`${inter.variable} ${playfairDisplay.variable} ${bebasNeue.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-sand text-forest">
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <Providers>
+          <Navbar />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </Providers>
         <Analytics />
       </body>
     </html>

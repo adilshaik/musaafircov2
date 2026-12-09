@@ -1,28 +1,11 @@
-'use client'
-
-import { useState, useMemo } from 'react'
-import { trips } from '@/data/trips'
-import type { Filters } from '@/components/trips/TripFilters'
-import TripFilters, { defaultFilters } from '@/components/trips/TripFilters'
-import TripGrid from '@/components/trips/TripGrid'
 import Container from '@/components/layout/Container'
+import TripsExplorer from '@/components/trips/TripsExplorer'
+import { getAllTrips } from '@/lib/trips'
 
-export default function TripsPage() {
-  const [filters, setFilters] = useState<Filters>(defaultFilters)
+export const dynamic = 'force-dynamic'
 
-  const filtered = useMemo(() => {
-    return trips.filter((t) => {
-      if (filters.search) {
-        const q = filters.search.toLowerCase()
-        if (!t.title.toLowerCase().includes(q) && !t.region.toLowerCase().includes(q) && !t.location.toLowerCase().includes(q)) return false
-      }
-      if (filters.type && t.type !== filters.type) return false
-      if (filters.difficulty && t.difficulty !== filters.difficulty) return false
-      if (filters.region && t.region !== filters.region) return false
-      if (t.basePrice > filters.maxPrice) return false
-      return true
-    })
-  }, [filters])
+export default async function TripsPage() {
+  const trips = await getAllTrips()
 
   return (
     <>
@@ -42,28 +25,9 @@ export default function TripsPage() {
         </Container>
       </div>
 
-      {/* Content */}
       <div className="bg-sand py-12">
         <Container>
-          <div className="flex gap-10 items-start">
-            {/* Sidebar filters */}
-            <aside className="w-60 shrink-0 hidden md:block sticky top-24">
-              <TripFilters filters={filters} onChange={setFilters} />
-            </aside>
-
-            {/* Results */}
-            <div className="flex-1 min-w-0">
-              {/* Mobile filters */}
-              <div className="md:hidden mb-6">
-                <TripFilters filters={filters} onChange={setFilters} />
-              </div>
-
-              <p className="text-sm text-stone mb-6">
-                {filtered.length} trip{filtered.length !== 1 ? 's' : ''} found
-              </p>
-              <TripGrid trips={filtered} />
-            </div>
-          </div>
+          <TripsExplorer trips={trips} />
         </Container>
       </div>
     </>

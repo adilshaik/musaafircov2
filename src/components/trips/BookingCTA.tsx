@@ -1,17 +1,15 @@
-'use client'
-
-import Link from 'next/link'
 import { MessageCircle } from 'lucide-react'
 import type { Trip } from '@/types/trip'
 import Button from '@/components/ui/Button'
-import { formatPrice } from '@/lib/utils'
+import { formatDate, formatPrice } from '@/lib/utils'
 
 interface BookingCTAProps {
   trip: Trip
 }
 
 export default function BookingCTA({ trip }: BookingCTAProps) {
-  const nextDate = trip.dates.find((d) => d.slotsLeft > 0)
+  const nextDate = trip.dates[0]
+  const bookHref = `/trips/${trip.slug}/book`
 
   return (
     <>
@@ -31,26 +29,14 @@ export default function BookingCTA({ trip }: BookingCTAProps) {
               <p className="text-stone">
                 Next batch:{' '}
                 <span className="font-semibold text-forest">
-                  {new Date(nextDate.startDate).toLocaleDateString('en-IN', {
-                    day: 'numeric',
-                    month: 'short',
-                    year: 'numeric',
-                  })}
-                </span>
-              </p>
-              <p className="text-stone mt-1">
-                Slots left:{' '}
-                <span
-                  className={`font-semibold ${nextDate.slotsLeft <= 3 ? 'text-sunset' : 'text-forest'}`}
-                >
-                  {nextDate.slotsLeft} of {nextDate.slotsTotal}
+                  {formatDate(nextDate.startDate)}
                 </span>
               </p>
             </div>
           )}
 
-          <Button variant="primary" size="md" fullWidth>
-            <Link href={`/contact?trip=${trip.slug}`}>Book this trip</Link>
+          <Button href={bookHref} variant="primary" size="md" fullWidth>
+            Book this trip
           </Button>
 
           <a
@@ -71,8 +57,8 @@ export default function BookingCTA({ trip }: BookingCTAProps) {
           <p className="text-xs text-stone">From</p>
           <p className="font-semibold text-forest">{formatPrice(trip.basePrice)}</p>
         </div>
-        <Button variant="primary" size="md">
-          <Link href={`/contact?trip=${trip.slug}`}>Book now</Link>
+        <Button href={bookHref} variant="primary" size="md">
+          Book now
         </Button>
         <a
           href="https://wa.me/919876543210"
