@@ -1,12 +1,15 @@
 'use client'
 
-import { useRef, useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
+import { ArrowRight } from 'lucide-react'
 import Alert from '@/components/ui/Alert'
 import Button from '@/components/ui/Button'
+import Modal from '@/components/ui/Modal'
 import DynamicField from '@/components/forms/DynamicField'
 import DynamicForm from '@/components/forms/DynamicForm'
 import FormSection from '@/components/forms/FormSection'
 import { errorsUnder, toFormState, type FieldErrors, type FormState } from '@/components/forms/formValues'
+import BookingSummaryBar from '@/components/bookings/BookingSummaryBar'
 import PriceCard from '@/components/bookings/PriceCard'
 import TravellerSelector from '@/components/bookings/TravellerSelector'
 import TermsAgreement from '@/components/bookings/TermsAgreement'
@@ -52,7 +55,9 @@ export default function BookingForm({
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [error, setError] = useState<string>()
   const [pending, startTransition] = useTransition()
+  const [priceSheetOpen, setPriceSheetOpen] = useState(false)
   const addedCount = useRef(0)
+  const feedbackRef = useRef<HTMLDivElement>(null)
 
   const maxTravellers = Math.min(MAX_TRAVELLERS_PER_BOOKING, quote.seatsLeft)
   const pricing = computePricing({
@@ -125,11 +130,28 @@ export default function BookingForm({
 
   const hasFieldErrors = Object.keys(fieldErrors).length > 0
 
+  useEffect(() => {
+    if (error || hasFieldErrors) feedbackRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, [error, hasFieldErrors])
+
+  const priceCard = (bare: boolean) => (
+    <PriceCard
+      tripTitle={quote.tripTitle}
+      departureLabel={quote.departureLabel}
+      travellers={selected.length}
+      pricing={pricing}
+      tiers={quote.tiers}
+      maxTravellers={maxTravellers}
+      bare={bare}
+    />
+  )
+
   return (
     <>
-      <form onSubmit={submit} noValidate className="grid items-start gap-8 lg:grid-cols-3">
+      <form onSubmit={submit} noValidate className="grid items-start gap-6 lg:grid-cols-3 lg:gap-8">
         <div className="space-y-6 lg:col-span-2">
           <FormSection
+            step={1}
             title="Travellers"
             description="Choose who is travelling. You are not added automatically."
           >
@@ -148,7 +170,7 @@ export default function BookingForm({
           </FormSection>
 
           {tripFields.length > 0 && (
-            <FormSection title="Trip questions">
+            <FormSection step={2} title="Trip questions">
               <DynamicForm
                 fields={tripFields}
                 values={tripValues}
@@ -159,7 +181,7 @@ export default function BookingForm({
             </FormSection>
           )}
 
-          <FormSection title="Terms and agreement">
+          <FormSection step={tripFields.length > 0 ? 3 : 2} title="Terms and agreement">
             <TermsAgreement terms={terms}>
               <DynamicField
                 field={{ type: 'checkbox', name: 'termsAccepted', label: terms.agreementLabel, required: true }}
@@ -170,30 +192,41 @@ export default function BookingForm({
               />
             </TermsAgreement>
           </FormSection>
+
+          <div ref={feedbackRef} className="space-y-3 empty:hidden">
+            {error && <Alert className="animate-fade-in-up">{error}</Alert>}
+            {hasFieldErrors && !error && (
+              <Alert className="animate-fade-in-up">Please fix the highlighted fields.</Alert>
+            )}
+          </div>
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-24">
-          <PriceCard
-            tripTitle={quote.tripTitle}
-            departureLabel={quote.departureLabel}
-            travellers={selected.length}
-            pricing={pricing}
-            tiers={quote.tiers}
-            maxTravellers={maxTravellers}
-          />
-          {error && <Alert>{error}</Alert>}
-          {hasFieldErrors && !error && <Alert>Please fix the highlighted fields.</Alert>}
+        <aside className="hidden space-y-4 lg:sticky lg:top-24 lg:block">
+          {priceCard(false)}
           <Button
             type="submit"
             size="lg"
             fullWidth
-            disabled={selected.length === 0 || pending}
-            aria-busy={pending}
+            disabled={selected.length === 0}
+            loading={pending}
+            trailingIcon={<ArrowRight size={18} aria-hidden="true" />}
           >
             {pending ? 'Creating your booking…' : 'Continue to payment'}
           </Button>
         </aside>
+
+        <BookingSummaryBar
+          total={pricing.total}
+          travellers={selected.length}
+          disabled={selected.length === 0}
+          pending={pending}
+          onShowDetails={() => setPriceSheetOpen(true)}
+        />
       </form>
+
+      <Modal open={priceSheetOpen} onClose={() => setPriceSheetOpen(false)} title="Price details">
+        {priceCard(true)}
+      </Modal>
 
       <TravellerFormModal
         open={panel !== null}

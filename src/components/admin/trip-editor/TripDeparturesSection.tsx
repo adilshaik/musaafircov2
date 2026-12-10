@@ -93,7 +93,7 @@ export default function TripDeparturesSection({ draft, onChange, errors }: Draft
                 />
               </div>
               {errorOf(errors, `${key}.id`) && (
-                <p role="alert" className="text-xs text-red-600">
+                <p role="alert" className="text-sm text-red-700">
                   {errorOf(errors, `${key}.id`)}
                 </p>
               )}
@@ -103,7 +103,7 @@ export default function TripDeparturesSection({ draft, onChange, errors }: Draft
       </ul>
       {departures.length === 0 && <p className="text-sm text-stone">No departures yet. Travellers cannot book until you add one.</p>}
       {listError && (
-        <p role="alert" className="text-xs text-red-600">
+        <p role="alert" className="text-sm text-red-700">
           {listError}
         </p>
       )}
@@ -111,9 +111,10 @@ export default function TripDeparturesSection({ draft, onChange, errors }: Draft
         type="button"
         variant="outline"
         size="sm"
+        className="max-sm:w-full"
+        leadingIcon={<Plus size={16} aria-hidden="true" />}
         onClick={() => setDepartures([...departures, { startDate: '', endDate: '', slotsTotal: '12', priceOverride: '' }])}
       >
-        <Plus size={14} aria-hidden="true" />
         Add departure
       </Button>
     </EditorSection>

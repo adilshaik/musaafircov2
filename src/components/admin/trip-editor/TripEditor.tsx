@@ -5,6 +5,7 @@ import { useCallback, useDeferredValue, useState, useTransition } from 'react'
 import Alert from '@/components/ui/Alert'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
+import SectionAnchors from '@/components/admin/trip-editor/SectionAnchors'
 import TripBasicsSection from '@/components/admin/trip-editor/TripBasicsSection'
 import TripDeparturesSection from '@/components/admin/trip-editor/TripDeparturesSection'
 import TripFaqsSection from '@/components/admin/trip-editor/TripFaqsSection'
@@ -20,6 +21,8 @@ import {
   type TripDraft,
 } from '@/components/admin/trip-editor/tripDraft'
 import { fieldErrorsFromZod, type FieldErrors } from '@/components/admin/fieldErrors'
+import SegmentedTabs from '@/components/admin/SegmentedTabs'
+import StickyActionBar from '@/components/admin/StickyActionBar'
 import useUnsavedWarning from '@/components/admin/useUnsavedWarning'
 import { tripInputSchema } from '@/lib/admin/schemas/trip'
 import { createTripAction, updateTripAction } from '@/lib/admin/trip-actions'
@@ -36,10 +39,19 @@ interface TripEditorProps {
 type View = 'edit' | 'preview'
 
 const LIST_PATH = '/admin/trips'
-const LEAVE_PROMPT = 'You have unsaved changes. Leave without saving?'
 const VIEWS: { id: View; label: string }[] = [
   { id: 'edit', label: 'Edit' },
   { id: 'preview', label: 'Preview' },
+]
+const SECTIONS = [
+  { id: 'basics', label: 'Basics' },
+  { id: 'media', label: 'Media' },
+  { id: 'itinerary', label: 'Itinerary' },
+  { id: 'lists', label: 'Inclusions' },
+  { id: 'faqs', label: 'FAQs' },
+  { id: 'departures', label: 'Departures' },
+  { id: 'pricing', label: 'Pricing' },
+  { id: 'terms', label: 'Terms' },
 ]
 
 function focusFirstInvalid() {
@@ -97,35 +109,25 @@ export default function TripEditor({ trip, templates }: TripEditorProps) {
 
   return (
     <form noValidate onSubmit={(event) => event.preventDefault()} className="space-y-6">
-      <div role="tablist" aria-label="Editor view" className="flex gap-2 xl:hidden">
-        {VIEWS.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            id={`tab-${id}`}
-            aria-selected={view === id}
-            aria-controls={`panel-${id}`}
-            onClick={() => setView(id)}
-            className={cn(
-              'flex-1 cursor-pointer rounded-full px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset',
-              view === id ? 'bg-forest text-sand' : 'bg-white text-forest'
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <SegmentedTabs
+        idPrefix="editor"
+        label="Editor view"
+        tabs={VIEWS}
+        value={view}
+        onChange={setView}
+        className="xl:hidden"
+      />
 
       {formError && <Alert>{formError}</Alert>}
 
       <div className="grid items-start gap-8 xl:grid-cols-2">
         <div
           role="tabpanel"
-          id="panel-edit"
-          aria-labelledby="tab-edit"
-          className={cn('space-y-6', view === 'preview' && 'max-xl:hidden')}
+          id="editor-panel-edit"
+          aria-labelledby="editor-tab-edit"
+          className={cn('space-y-6 max-xl:animate-fade-in-up', view === 'preview' && 'max-xl:hidden')}
         >
+          <SectionAnchors sections={SECTIONS} />
           <TripBasicsSection {...sectionProps} slugLocked={trip !== undefined} />
           <TripMediaSection {...sectionProps} />
           <TripItinerarySection {...sectionProps} />
@@ -137,10 +139,10 @@ export default function TripEditor({ trip, templates }: TripEditorProps) {
 
         <div
           role="tabpanel"
-          id="panel-preview"
-          aria-labelledby="tab-preview"
+          id="editor-panel-preview"
+          aria-labelledby="editor-tab-preview"
           className={cn(
-            'xl:sticky xl:top-24 xl:max-h-[calc(100dvh-7rem)] xl:overflow-y-auto xl:rounded-3xl',
+            'max-xl:animate-fade-in-up xl:sticky xl:top-24 xl:max-h-[calc(100dvh-7rem)] xl:overflow-y-auto xl:rounded-3xl',
             view === 'edit' && 'max-xl:hidden'
           )}
         >
@@ -148,30 +150,27 @@ export default function TripEditor({ trip, templates }: TripEditorProps) {
         </div>
       </div>
 
-      <div className="sticky bottom-0 z-30 -mx-4 flex flex-wrap items-center justify-between gap-3 border-t border-stone/15 bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-        <p className="flex items-center gap-2 text-sm text-stone" role="status">
-          {trip && <Badge variant={trip.status === 'published' ? 'sunset' : 'stone'}>{trip.status}</Badge>}
-          {dirty ? 'Unsaved changes' : 'No changes'}
-        </p>
-        <div className="flex flex-wrap gap-2">
+      <StickyActionBar
+        dirty={dirty}
+        pending={pending}
+        badge={trip && <Badge variant={trip.status === 'published' ? 'sunset' : 'stone'}>{trip.status}</Badge>}
+        cancel={
           <Button
             href={LIST_PATH}
             variant="ghost"
             size="sm"
-            onClick={(event) => {
-              if (dirty && !window.confirm(LEAVE_PROMPT)) event.preventDefault()
-            }}
           >
             Cancel
           </Button>
-          <Button type="button" variant="outline" size="sm" disabled={pending} onClick={() => submit('draft')}>
-            {pending ? 'Saving…' : 'Save draft'}
-          </Button>
-          <Button type="button" size="sm" disabled={pending} aria-busy={pending} onClick={() => submit('published')}>
-            {pending ? 'Saving…' : 'Save & publish'}
-          </Button>
-        </div>
-      </div>
+        }
+      >
+        <Button type="button" variant="outline" size="sm" disabled={pending} onClick={() => submit('draft')}>
+          Save draft
+        </Button>
+        <Button type="button" size="sm" loading={pending} onClick={() => submit('published')}>
+          Save & publish
+        </Button>
+      </StickyActionBar>
     </form>
   )
 }

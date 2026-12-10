@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
+import { AnimatePresence, m } from 'framer-motion'
 import { LogOut } from 'lucide-react'
 import Avatar from '@/components/ui/Avatar'
 import { getAccountLinks } from '@/components/layout/accountLinks'
@@ -19,6 +20,9 @@ interface ProfileMenuProps {
   user: ProfileMenuUser
 }
 
+const itemClasses =
+  'flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-sm font-semibold text-forest transition-colors hover:bg-sand-dark active:bg-sand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset'
+
 export default function ProfileMenu({ user }: ProfileMenuProps) {
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -28,7 +32,7 @@ export default function ProfileMenu({ user }: ProfileMenuProps) {
   useEffect(() => {
     if (!open) return
 
-    const onPointerDown = (event: MouseEvent) => {
+    const onPointerDown = (event: PointerEvent) => {
       if (!containerRef.current?.contains(event.target as Node)) setOpen(false)
     }
     const onKeyDown = (event: KeyboardEvent) => {
@@ -37,10 +41,10 @@ export default function ProfileMenu({ user }: ProfileMenuProps) {
       triggerRef.current?.focus()
     }
 
-    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('pointerdown', onPointerDown)
     document.addEventListener('keydown', onKeyDown)
     return () => {
-      document.removeEventListener('mousedown', onPointerDown)
+      document.removeEventListener('pointerdown', onPointerDown)
       document.removeEventListener('keydown', onKeyDown)
     }
   }, [open])
@@ -54,7 +58,7 @@ export default function ProfileMenu({ user }: ProfileMenuProps) {
         aria-controls={panelId}
         aria-label="Account menu"
         onClick={() => setOpen((v) => !v)}
-        className="rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset focus-visible:ring-offset-2 focus-visible:ring-offset-forest"
+        className="flex size-11 items-center justify-center rounded-full transition-transform duration-200 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset focus-visible:ring-offset-2 focus-visible:ring-offset-forest"
       >
         <Avatar
           name={user.name}
@@ -64,42 +68,45 @@ export default function ProfileMenu({ user }: ProfileMenuProps) {
         />
       </button>
 
-      {open && (
-        <div
-          id={panelId}
-          className="absolute right-0 top-full mt-3 w-64 rounded-2xl bg-white p-2 shadow-[0_20px_60px_rgba(26,36,33,0.2)]"
-        >
-          <div className="px-3 py-2">
-            {user.name && (
-              <p className="truncate text-sm font-semibold text-forest">{user.name}</p>
-            )}
-            {user.email && (
-              <p className="truncate text-xs text-stone">{user.email}</p>
-            )}
-          </div>
-          <nav aria-label="Account" className="border-t border-stone/10 py-2">
-            {getAccountLinks(user.role).map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setOpen(false)}
-                className="block rounded-xl px-3 py-2 text-sm font-semibold text-forest transition-colors hover:bg-sand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-          <form action={signOutAction} className="border-t border-stone/10 pt-2">
-            <button
-              type="submit"
-              className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-forest transition-colors hover:bg-sand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset cursor-pointer"
-            >
-              <LogOut size={16} aria-hidden="true" />
-              Sign out
-            </button>
-          </form>
-        </div>
-      )}
+      <AnimatePresence>
+        {open && (
+          <m.div
+            id={panelId}
+            initial={{ opacity: 0, scale: 0.94, y: -8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: -4 }}
+            transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+            className="absolute right-0 top-full mt-3 w-64 origin-top-right rounded-3xl bg-white p-2 shadow-lift"
+          >
+            <div className="px-3 py-2">
+              {user.name && (
+                <p className="truncate text-sm font-semibold text-forest">{user.name}</p>
+              )}
+              {user.email && (
+                <p className="truncate text-xs text-stone">{user.email}</p>
+              )}
+            </div>
+            <nav aria-label="Account" className="border-t border-stone/10 py-2">
+              {getAccountLinks(user.role).map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  className={itemClasses}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+            <form action={signOutAction} className="border-t border-stone/10 pt-2">
+              <button type="submit" className={`${itemClasses} cursor-pointer`}>
+                <LogOut size={16} aria-hidden="true" />
+                Sign out
+              </button>
+            </form>
+          </m.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

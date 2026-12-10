@@ -1,33 +1,40 @@
+import type { Metadata } from 'next'
 import Container from '@/components/layout/Container'
+import PageHeader from '@/components/layout/PageHeader'
 import TripsExplorer from '@/components/trips/TripsExplorer'
+import { tripAvailability } from '@/lib/bookings/departures'
 import { getAllTrips } from '@/lib/trips'
 
 export const dynamic = 'force-dynamic'
 
-export default async function TripsPage() {
+export const metadata: Metadata = {
+  title: 'All Trips',
+  description:
+    'Treks, weekend escapes, road trips and backpacking adventures across India. Small batches, big experiences.',
+}
+
+const MAX_SEARCH_LENGTH = 80
+
+export default async function TripsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ search?: string | string[] }>
+}) {
+  const { search } = await searchParams
+  const initialSearch = (Array.isArray(search) ? search[0] : search)?.trim().slice(0, MAX_SEARCH_LENGTH) ?? ''
   const trips = await getAllTrips()
+  const availability = Object.fromEntries(trips.map((trip) => [trip.slug, tripAvailability(trip)]))
 
   return (
     <>
-      {/* Page header */}
-      <div className="bg-forest pt-28 pb-12">
+      <PageHeader
+        label="Safar"
+        title="All Trips"
+        description="Treks, weekend escapes, road trips, and backpacking adventures across India. Small batches. Big experiences."
+      />
+      <div className="bg-sand pt-6 pb-section md:pt-10">
         <Container>
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-sunset mb-3">
-            Safar
-          </p>
-          <h1 className="font-display text-4xl md:text-5xl font-bold text-sand mb-3">
-            All Trips
-          </h1>
-          <p className="text-sand/60 max-w-lg">
-            Treks, weekend escapes, road trips, and backpacking adventures across India.
-            Small batches. Big experiences.
-          </p>
-        </Container>
-      </div>
-
-      <div className="bg-sand py-12">
-        <Container>
-          <TripsExplorer trips={trips} />
+          <TripsExplorer trips={trips} availability={availability} initialSearch={initialSearch} />
         </Container>
       </div>
     </>

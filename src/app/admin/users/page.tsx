@@ -1,9 +1,12 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import Container from '@/components/layout/Container'
-import PageHeader from '@/components/layout/PageHeader'
+import { Search } from 'lucide-react'
+import AdminEmpty from '@/components/admin/AdminEmpty'
+import AdminPageHeader from '@/components/admin/AdminPageHeader'
+import Pagination from '@/components/admin/Pagination'
+import SectionCard from '@/components/admin/SectionCard'
 import UsersTable from '@/components/admin/UsersTable'
 import Button from '@/components/ui/Button'
+import Input from '@/components/ui/Input'
 import { listUsersForAdmin } from '@/lib/admin/users'
 import { requireAdmin } from '@/lib/auth/require-admin'
 
@@ -43,85 +46,42 @@ export default async function AdminUsersPage({ searchParams }: AdminUsersPagePro
 
   return (
     <>
-      <PageHeader label="Admin" title="Users" />
-      <div className="bg-sand py-10 md:py-16">
-        <Container className="space-y-6">
-          <Link
-            href="/admin/dashboard"
-            className="inline-block text-sm font-semibold text-sunset-dark underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset"
-          >
-            Back to overview
-          </Link>
+      <AdminPageHeader title="Users" description="Search registered users, change roles, or remove accounts." />
 
-          <form
-            method="get"
-            role="search"
-            className="grid items-end gap-4 rounded-3xl bg-white p-5 sm:grid-cols-[1fr_auto]"
-          >
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="user-search" className="text-sm font-semibold text-forest">
-                Search by name or email
-              </label>
-              <input
-                id="user-search"
-                name="q"
-                type="search"
-                defaultValue={query}
-                maxLength={100}
-                className="w-full rounded-2xl border border-stone/30 bg-white px-4 py-3 text-forest placeholder:text-stone/60 focus:outline-none focus:ring-2 focus:ring-sunset"
-              />
-            </div>
-            <div className="flex gap-2">
-              <Button type="submit" size="md">
-                Search
+      <SectionCard>
+        <form method="get" role="search" className="grid items-end gap-3 sm:grid-cols-[1fr_auto]">
+          <Input
+            label="Search by name or email"
+            id="user-search"
+            name="q"
+            type="search"
+            defaultValue={query}
+            maxLength={100}
+          />
+          <div className="grid grid-cols-2 gap-2 sm:flex">
+            <Button type="submit" leadingIcon={<Search size={18} aria-hidden="true" />}>
+              Search
+            </Button>
+            {query && (
+              <Button href="/admin/users" variant="ghost">
+                Reset
               </Button>
-              {query && (
-                <Button href="/admin/users" variant="ghost" size="md">
-                  Reset
-                </Button>
-              )}
-            </div>
-          </form>
+            )}
+          </div>
+        </form>
+      </SectionCard>
 
-          <p className="text-sm text-stone">
-            Showing {first}–{last} of {total} {total === 1 ? 'user' : 'users'}.
-          </p>
+      <p className="text-sm text-stone" role="status">
+        Showing {first}–{last} of {total} {total === 1 ? 'user' : 'users'}.
+      </p>
 
-          {users.length === 0 ? (
-            <div className="rounded-3xl bg-white p-8 text-center text-stone">
-              {query ? `No users match “${query}”.` : 'No users have registered yet.'}
-            </div>
-          ) : (
-            <UsersTable users={users} currentAdminId={admin.id} />
-          )}
+      {users.length === 0 ? (
+        <AdminEmpty>{query ? `No users match “${query}”.` : 'No users have registered yet.'}</AdminEmpty>
+      ) : (
+        <UsersTable users={users} currentAdminId={admin.id} />
+      )}
 
-          {totalPages > 1 && (
-            <nav aria-label="Pagination" className="flex items-center justify-between gap-3">
-              {page > 1 ? (
-                <Button href={pageHref(page - 1, query)} variant="outline" size="sm">
-                  Previous
-                </Button>
-              ) : (
-                <Button type="button" variant="outline" size="sm" disabled>
-                  Previous
-                </Button>
-              )}
-              <p className="text-sm text-stone">
-                Page {page} of {totalPages}
-              </p>
-              {page < totalPages ? (
-                <Button href={pageHref(page + 1, query)} variant="outline" size="sm">
-                  Next
-                </Button>
-              ) : (
-                <Button type="button" variant="outline" size="sm" disabled>
-                  Next
-                </Button>
-              )}
-            </nav>
-          )}
-        </Container>
-      </div>
+      {totalPages > 1 && <Pagination page={page} totalPages={totalPages} hrefFor={(target) => pageHref(target, query)} />}
     </>
   )
 }

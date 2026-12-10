@@ -1,5 +1,7 @@
 'use client'
 
+import { m } from 'framer-motion'
+import { PartyPopper } from 'lucide-react'
 import { useState, useTransition } from 'react'
 import Alert from '@/components/ui/Alert'
 import Button from '@/components/ui/Button'
@@ -48,10 +50,19 @@ export default function ReviewForm({ bookingId }: ReviewFormProps) {
 
   if (done) {
     return (
-      <div role="status" className="space-y-2 rounded-2xl bg-sand p-4">
-        <p className="font-semibold text-forest">Thank you for your review!</p>
-        <StarRating rating={done} size={16} />
-      </div>
+      <m.div
+        role="status"
+        initial={{ opacity: 0, scale: 0.94 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+        className="space-y-2 rounded-2xl bg-sunset/10 p-4"
+      >
+        <p className="flex items-center gap-2 font-semibold text-forest">
+          <PartyPopper size={20} aria-hidden="true" className="text-sunset-dark" />
+          Thank you for your review!
+        </p>
+        <StarRating rating={done} size={20} />
+      </m.div>
     )
   }
 
@@ -62,7 +73,7 @@ export default function ReviewForm({ bookingId }: ReviewFormProps) {
         submit()
       }}
       noValidate
-      className="space-y-4 rounded-2xl bg-sand p-4"
+      className="space-y-5 rounded-2xl bg-sand p-4 sm:p-5"
     >
       <div className="space-y-2">
         <p id={`rating-label-${bookingId}`} className="font-display text-lg font-bold text-forest">
@@ -79,7 +90,7 @@ export default function ReviewForm({ bookingId }: ReviewFormProps) {
           describedBy={fieldErrors.rating ? ratingErrorId : undefined}
         />
         {fieldErrors.rating && (
-          <p id={ratingErrorId} role="alert" className="text-xs text-red-600">
+          <p id={ratingErrorId} role="alert" className="animate-fade-in-up text-sm text-red-700">
             {fieldErrors.rating[0]}
           </p>
         )}
@@ -93,12 +104,12 @@ export default function ReviewForm({ bookingId }: ReviewFormProps) {
           onChange={(event) => setBody(event.target.value)}
           error={fieldErrors.body?.[0]}
         />
-        <p className="text-right text-xs text-stone" aria-live="polite">
+        <p className="text-right text-sm text-stone" aria-live="polite">
           {body.length}/{MAX_BODY}
         </p>
       </div>
-      {error && <Alert>{error}</Alert>}
-      <Button type="submit" size="sm" disabled={pending} aria-busy={pending}>
+      {error && <Alert className="animate-fade-in-up">{error}</Alert>}
+      <Button type="submit" fullWidth className="sm:w-auto" loading={pending}>
         {pending ? 'Submitting…' : 'Submit review'}
       </Button>
     </form>

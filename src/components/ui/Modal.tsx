@@ -2,8 +2,11 @@
 
 import { cn } from '@/lib/utils'
 import { X } from 'lucide-react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { useEffect, useId, useRef } from 'react'
+import { AnimatePresence, m, useDragControls, type PanInfo } from 'framer-motion'
+import { useId, useRef } from 'react'
+import useDialogBehavior from '@/components/ui/useDialogBehavior'
+import useMediaQuery from '@/components/motion/useMediaQuery'
+import usePrefersReducedMotion from '@/components/motion/usePrefersReducedMotion'
 
 interface ModalProps {
   open: boolean
@@ -14,14 +17,15 @@ interface ModalProps {
 }
 
 const sizeClasses = {
-  sm: 'max-w-md',
-  md: 'max-w-xl',
-  lg: 'max-w-2xl',
+  sm: 'sm:max-w-md',
+  md: 'sm:max-w-xl',
+  lg: 'sm:max-w-2xl',
 }
 
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+const DISMISS_OFFSET = 110
+const DISMISS_VELOCITY = 600
 
+// Bottom sheet (drag-to-dismiss) on mobile, centred scale-in dialog from sm: up
 export default function Modal({
   open,
   onClose,
@@ -32,105 +36,94 @@ export default function Modal({
   const titleId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
-  const reduceMotion = useReducedMotion()
-  const onCloseRef = useRef(onClose)
+  const reduceMotion = usePrefersReducedMotion()
+  const isDesktop = useMediaQuery('(min-width: 640px)')
+  const dragControls = useDragControls()
 
-  useEffect(() => {
-    onCloseRef.current = onClose
-  })
+  useDialogBehavior({ open, onClose, containerRef: dialogRef, initialFocusRef: contentRef })
 
-  useEffect(() => {
-    if (!open) return
-    const previouslyFocused = document.activeElement as HTMLElement | null
-    const dialog = dialogRef.current
-    const focusables = () => Array.from(dialog?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])
-    const firstField = contentRef.current?.querySelector<HTMLElement>(FOCUSABLE)
-    ;(firstField ?? dialog)?.focus()
+  const handleDragEnd = (_: PointerEvent, info: PanInfo) => {
+    if (info.offset.y > DISMISS_OFFSET || info.velocity.y > DISMISS_VELOCITY) onClose()
+  }
 
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onCloseRef.current()
-        return
-      }
-      if (e.key !== 'Tab') return
-      const items = focusables()
-      if (items.length === 0) return
-      const first = items[0]
-      const last = items[items.length - 1]
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault()
-        last.focus()
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault()
-        first.focus()
-      }
-    }
-    window.addEventListener('keydown', handler)
-    return () => {
-      window.removeEventListener('keydown', handler)
-      previouslyFocused?.focus()
-    }
-  }, [open])
-
-  useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : ''
-    return () => { document.body.style.overflow = '' }
-  }, [open])
-
-  const fade = reduceMotion ? 0 : 0.2
-  const slide = reduceMotion ? 0 : 60
+  const hidden = reduceMotion
+    ? { opacity: 0 }
+    : isDesktop
+      ? { opacity: 0, scale: 0.94, y: 12 }
+      : { y: '100%' }
+  const shown = reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }
 
   return (
     <AnimatePresence>
       {open && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: fade }}
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4"
+          transition={{ duration: reduceMotion ? 0 : 0.25 }}
+          className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
         >
           <div
+            aria-hidden="true"
             className="absolute inset-0 bg-forest/60 backdrop-blur-sm"
             onClick={onClose}
           />
-          <motion.div
+          <m.div
             ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
             tabIndex={-1}
-            initial={{ opacity: 0, y: slide, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: slide, scale: 0.98 }}
-            transition={{ duration: reduceMotion ? 0 : 0.3, ease: 'easeOut' as const }}
+            initial={hidden}
+            animate={shown}
+            exit={hidden}
+            transition={
+              reduceMotion
+                ? { duration: 0 }
+                : { type: 'spring', stiffness: 380, damping: 36, mass: 0.9 }
+            }
+            drag={isDesktop || reduceMotion ? false : 'y'}
+            dragControls={dragControls}
+            dragListener={false}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0, bottom: 0.6 }}
+            onDragEnd={handleDragEnd}
             className={cn(
-              'relative w-full bg-white shadow-2xl overflow-y-auto focus:outline-none',
-              'rounded-t-3xl sm:rounded-3xl',
-              'max-h-[92dvh] sm:max-h-[85vh]',
+              'relative flex w-full flex-col bg-white shadow-[0_-12px_60px_rgba(26,36,33,0.25)] focus:outline-none',
+              'max-h-[90dvh] rounded-t-3xl sm:max-h-[85vh] sm:rounded-3xl',
               sizeClasses[size]
             )}
           >
-            {/* Mobile drag indicator */}
-            <div aria-hidden="true" className="sm:hidden flex justify-center pt-2.5 pb-1">
-              <div className="w-10 h-1 rounded-full bg-stone/20" />
+            <div
+              onPointerDown={(e) => dragControls.start(e)}
+              className="shrink-0 touch-none select-none sm:touch-auto"
+            >
+              <div aria-hidden="true" className="flex justify-center pt-3 pb-1 sm:hidden">
+                <div className="h-1.5 w-12 rounded-full bg-stone/30" />
+              </div>
+              <div className="flex items-center justify-between gap-3 border-b border-stone/10 px-5 py-3 sm:px-6 sm:py-4">
+                <h2 id={titleId} className="font-display text-xl font-semibold text-forest sm:text-2xl">
+                  {title}
+                </h2>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  aria-label="Close dialog"
+                  className="-mr-2 flex size-11 shrink-0 items-center justify-center rounded-full text-stone transition-colors hover:bg-sand-dark hover:text-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset cursor-pointer"
+                >
+                  <X size={20} aria-hidden="true" />
+                </button>
+              </div>
             </div>
-            <div className="flex items-center justify-between px-5 sm:px-6 py-4 sm:py-5 border-b border-stone/10">
-              <h2 id={titleId} className="font-display text-xl font-semibold text-forest">
-                {title}
-              </h2>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close dialog"
-                className="rounded-full p-1 text-stone hover:text-forest transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset"
-              >
-                <X size={20} aria-hidden="true" />
-              </button>
+            <div
+              ref={contentRef}
+              className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6"
+            >
+              {children}
             </div>
-            <div ref={contentRef} className="px-4 py-4 sm:p-6">{children}</div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   )

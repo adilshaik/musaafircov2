@@ -3,10 +3,11 @@ import { redirect } from 'next/navigation'
 import { auth } from '@/auth'
 import { sessionUserExists } from '@/lib/auth/require-user'
 import { DEFAULT_SIGN_IN_REDIRECT, safeCallbackUrl } from '@/lib/auth/safe-redirect'
-import Container from '@/components/layout/Container'
+import Reveal from '@/components/motion/Reveal'
 import Alert from '@/components/ui/Alert'
 import GoogleButton from '@/components/auth/GoogleButton'
 import AuthForm from '@/components/auth/AuthForm'
+import AuthBrandPanel from '@/components/auth/AuthBrandPanel'
 
 export const metadata: Metadata = {
   title: 'Sign in',
@@ -38,43 +39,35 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
   const hasError = Boolean(firstValue(params.error))
 
   return (
-    <>
-      <div className="bg-forest pt-28 pb-16">
-        <Container>
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-sunset mb-3 font-sans">
-            Welcome, Musaafir
-          </p>
-          <h1 className="font-display text-4xl md:text-5xl font-bold text-sand mb-4">
-            Your next safar starts here.
-          </h1>
-          <p className="text-sand/60 max-w-md">
-            Sign in to book trips and keep track of your adventures with us.
-          </p>
-        </Container>
-      </div>
+    <div className="grid min-h-dvh lg:grid-cols-2">
+      <AuthBrandPanel />
 
-      <div className="bg-sand py-12 md:py-16">
-        <Container narrow>
-          <div className="mx-auto max-w-md rounded-3xl bg-white p-6 shadow-[0_20px_60px_rgba(26,36,33,0.12)] sm:p-8">
-            <div className="space-y-4">
-              {fromBooking && <Alert variant="info">Sign in to book your trip.</Alert>}
-              {hasError && <Alert>{AUTH_ERROR_MESSAGE}</Alert>}
-            </div>
+      <div className="relative -mt-8 flex items-start justify-center rounded-t-3xl bg-sand px-gutter pt-8 pb-12 lg:mt-0 lg:items-center lg:rounded-none lg:pt-32 lg:pb-16">
+        <Reveal variant="up" className="w-full max-w-md">
+          <div className="rounded-3xl bg-white p-5 shadow-lift sm:p-8">
+            {(fromBooking || hasError) && (
+              <div className="mb-5 space-y-3">
+                {fromBooking && (
+                  <Alert variant="info" className="animate-fade-in-up">
+                    Sign in to book your trip.
+                  </Alert>
+                )}
+                {hasError && <Alert className="animate-fade-in-up">{AUTH_ERROR_MESSAGE}</Alert>}
+              </div>
+            )}
 
-            <div className="mt-4">
-              <GoogleButton callbackUrl={callbackUrl} />
-            </div>
+            <GoogleButton callbackUrl={callbackUrl} />
 
-            <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-wider text-stone">
+            <div className="my-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-wider text-stone">
               <span className="h-px flex-1 bg-stone/20" />
-              or
+              or use email
               <span className="h-px flex-1 bg-stone/20" />
             </div>
 
             <AuthForm callbackUrl={callbackUrl} />
           </div>
-        </Container>
+        </Reveal>
       </div>
-    </>
+    </div>
   )
 }

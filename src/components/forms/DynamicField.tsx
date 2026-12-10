@@ -1,4 +1,7 @@
-import { cn } from '@/lib/utils'
+import { ChevronDown } from 'lucide-react'
+import ChoiceCard from '@/components/forms/ChoiceCard'
+import FieldMessage from '@/components/ui/FieldMessage'
+import { fieldClasses, labelClasses } from '@/components/ui/fieldStyles'
 import type { FieldDef } from '@/lib/forms/types'
 
 interface DynamicFieldProps {
@@ -9,12 +12,6 @@ interface DynamicFieldProps {
   idPrefix: string
   onChange: (name: string, value: string | boolean) => void
 }
-
-const CONTROL_CLASSES =
-  'w-full rounded-2xl border border-stone/30 bg-white px-4 py-3 text-forest placeholder:text-stone/60 focus:outline-none focus:ring-2 focus:ring-sunset focus:border-transparent transition-all'
-const ERROR_CONTROL_CLASSES = 'border-red-400 focus:ring-red-400'
-const CHOICE_CLASSES =
-  'size-4 shrink-0 accent-sunset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sunset'
 
 const AUTOCOMPLETE_BY_NAME: Record<string, string> = {
   fullName: 'name',
@@ -49,33 +46,28 @@ export default function DynamicField({
   const footer = (
     <>
       {field.helpText && (
-        <p id={helpId} className="text-xs text-stone">
+        <p id={helpId} className="text-sm text-stone">
           {field.helpText}
         </p>
       )}
-      {error && (
-        <p id={errorId} role="alert" className="text-xs text-red-600">
-          {error}
-        </p>
-      )}
+      <FieldMessage id={id} error={error} />
     </>
   )
 
   if (field.type === 'checkbox') {
     return (
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={id} className="flex items-start gap-3 text-sm font-semibold text-forest">
-          <input
-            id={id}
-            type="checkbox"
-            checked={value === true}
-            onChange={(event) => onChange(field.name, event.target.checked)}
-            aria-invalid={invalid}
-            aria-describedby={describedBy}
-            className={cn(CHOICE_CLASSES, 'mt-0.5')}
-          />
-          <span>{labelContent}</span>
-        </label>
+        <ChoiceCard
+          type="checkbox"
+          id={id}
+          checked={value === true}
+          onChange={(event) => onChange(field.name, event.target.checked)}
+          invalid={Boolean(error)}
+          aria-invalid={invalid}
+          aria-describedby={describedBy}
+        >
+          <span className="font-semibold">{labelContent}</span>
+        </ChoiceCard>
         {footer}
       </div>
     )
@@ -84,29 +76,28 @@ export default function DynamicField({
   if (field.type === 'radio') {
     return (
       <fieldset className="flex min-w-0 flex-col gap-2" aria-describedby={describedBy}>
-        <legend className="mb-1 text-sm font-semibold text-forest">{labelContent}</legend>
+        <legend className={`mb-1 ${labelClasses}`}>{labelContent}</legend>
         {field.options.map((option) => (
-          <label
+          <ChoiceCard
             key={option.value}
-            className="flex items-start gap-3 text-sm text-forest"
+            type="radio"
+            name={id}
+            value={option.value}
+            checked={value === option.value}
+            onChange={() => onChange(field.name, option.value)}
+            invalid={Boolean(error)}
+            aria-invalid={invalid}
+            aria-describedby={describedBy}
           >
-            <input
-              type="radio"
-              name={id}
-              value={option.value}
-              checked={value === option.value}
-              onChange={() => onChange(field.name, option.value)}
-              className={cn(CHOICE_CLASSES, 'mt-0.5')}
-            />
-            <span>{option.label}</span>
-          </label>
+            {option.label}
+          </ChoiceCard>
         ))}
         {footer}
       </fieldset>
     )
   }
 
-  const controlClasses = cn(CONTROL_CLASSES, error && ERROR_CONTROL_CLASSES)
+  const controlClasses = fieldClasses(error, 'min-h-12 py-3')
   const stringValue = typeof value === 'string' ? value : ''
   const commonProps = {
     id,
@@ -124,6 +115,7 @@ export default function DynamicField({
       control = (
         <textarea
           {...commonProps}
+          className={fieldClasses(error, 'min-h-28 resize-none py-3')}
           rows={4}
           placeholder={field.placeholder}
           maxLength={field.maxLength}
@@ -133,17 +125,25 @@ export default function DynamicField({
       break
     case 'select':
       control = (
-        <select
-          {...commonProps}
-          onChange={(event) => onChange(field.name, event.target.value)}
-        >
-          <option value="">Select…</option>
-          {field.options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        <div className="relative">
+          <select
+            {...commonProps}
+            className={fieldClasses(error, 'min-h-12 cursor-pointer appearance-none py-3 pr-11')}
+            onChange={(event) => onChange(field.name, event.target.value)}
+          >
+            <option value="">Select…</option>
+            {field.options.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            size={18}
+            aria-hidden="true"
+            className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-stone"
+          />
+        </div>
       )
       break
     case 'number':
@@ -200,7 +200,7 @@ export default function DynamicField({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-semibold text-forest">
+      <label htmlFor={id} className={labelClasses}>
         {labelContent}
       </label>
       {control}

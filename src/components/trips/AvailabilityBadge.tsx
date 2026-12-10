@@ -6,18 +6,26 @@ interface AvailabilityBadgeProps {
   className?: string
 }
 
-/** "Fully booked" or "Completed"; renders nothing while the trip is open. */
+const BADGE_STYLES = {
+  full: 'bg-sunset text-white',
+  ongoing: 'bg-stone text-white',
+  completed: 'bg-white text-stone',
+}
+
+const BADGE_LABELS = { full: 'Fully booked', ongoing: 'In progress', completed: 'Completed' }
+
+/** "Fully booked", "In progress" or "Completed"; renders nothing while the trip is open. */
 export default function AvailabilityBadge({ state, className }: AvailabilityBadgeProps) {
   if (state === 'open') return null
   return (
     <span
       className={cn(
         'inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide shadow-sm',
-        state === 'full' ? 'bg-sunset text-white' : 'bg-white text-stone',
+        BADGE_STYLES[state],
         className
       )}
     >
-      {state === 'full' ? 'Fully booked' : 'Completed'}
+      {BADGE_LABELS[state]}
     </span>
   )
 }

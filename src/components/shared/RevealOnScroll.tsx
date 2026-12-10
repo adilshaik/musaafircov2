@@ -1,7 +1,7 @@
 'use client'
 
-import { motion, useReducedMotion } from 'framer-motion'
-import { ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import Reveal from '@/components/motion/Reveal'
 
 interface RevealOnScrollProps {
   children: ReactNode
@@ -10,32 +10,16 @@ interface RevealOnScrollProps {
   direction?: 'up' | 'left' | 'right' | 'none'
 }
 
+// Legacy API kept for existing pages; prefer motion/Reveal for new work
 export default function RevealOnScroll({
   children,
   delay = 0,
   className,
   direction = 'up',
 }: RevealOnScrollProps) {
-  const reduce = useReducedMotion()
-
-  const initial =
-    reduce || direction === 'none'
-      ? { opacity: 0 }
-      : {
-          opacity: 0,
-          y: direction === 'up' ? 28 : 0,
-          x: direction === 'left' ? -28 : direction === 'right' ? 28 : 0,
-        }
-
   return (
-    <motion.div
-      initial={initial}
-      whileInView={{ opacity: 1, y: 0, x: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.6, delay, ease: 'easeOut' }}
-      className={className}
-    >
+    <Reveal variant={direction === 'none' ? 'fade' : direction} delay={delay} className={className}>
       {children}
-    </motion.div>
+    </Reveal>
   )
 }

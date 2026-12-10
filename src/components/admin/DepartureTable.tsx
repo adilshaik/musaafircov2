@@ -17,39 +17,39 @@ export default function DepartureTable({ departures, caption }: DepartureTablePr
   }
 
   return (
-    <table className="w-full text-left text-sm">
+    <table role="table" className="w-full text-left text-sm max-md:block">
       <caption className="sr-only">{caption}</caption>
-      <thead className="max-md:sr-only">
-        <tr className="border-b border-stone/15 text-xs uppercase tracking-wider text-stone">
-          <th scope="col" className="px-4 py-3 font-semibold">
+      <thead role="rowgroup" className="max-md:sr-only">
+        <tr role="row" className="border-b border-stone/15 text-xs uppercase tracking-wider text-stone">
+          <th role="columnheader" scope="col" className="px-4 py-3 font-semibold">
             Departure
           </th>
           {HEADERS.map((header) => (
-            <th key={header} scope="col" className="px-4 py-3 font-semibold">
+            <th key={header} role="columnheader" scope="col" className="px-4 py-3 font-semibold">
               {header}
             </th>
           ))}
         </tr>
       </thead>
-      <tbody>
+      <tbody role="rowgroup" className="max-md:block max-md:space-y-3">
         {departures.map((departure) => (
-          <tr
+          <tr role="row"
             key={departure.departureId}
-            className="border-b border-stone/10 last:border-0 max-md:block max-md:py-3"
+            className="border-b border-stone/10 last:border-0 max-md:block max-md:rounded-2xl max-md:border-0 max-md:bg-sand max-md:p-4"
           >
-            <th scope="row" className="px-4 py-3 font-semibold text-forest max-md:block max-md:px-0 max-md:py-1.5">
+            <th role="rowheader" scope="row" className="px-4 py-3 font-semibold text-forest max-md:block max-md:px-0 max-md:py-1.5">
               {departure.label}
             </th>
-            <td data-label="Seats taken" className={CELL}>
+            <td role="cell" data-label="Seats taken" className={CELL}>
               {departure.seatsTaken} of {departure.slotsTotal}
             </td>
-            <td data-label="Bookings" className={CELL}>
+            <td role="cell" data-label="Bookings" className={CELL}>
               {departure.bookingsCount}
             </td>
-            <td data-label="Awaiting review" className={CELL}>
+            <td role="cell" data-label="Awaiting review" className={CELL}>
               {departure.awaitingReviewCount}
             </td>
-            <td data-label="Confirmed revenue" className={CELL}>
+            <td role="cell" data-label="Confirmed revenue" className={CELL}>
               {formatPaise(departure.confirmedRevenue)}
             </td>
           </tr>

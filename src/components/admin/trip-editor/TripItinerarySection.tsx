@@ -61,7 +61,7 @@ export default function TripItinerarySection({ draft, onChange, errors }: DraftS
                       <label
                         key={meal}
                         className={cn(
-                          'cursor-pointer rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors focus-within:ring-2 focus-within:ring-sunset',
+                          'flex min-h-11 cursor-pointer items-center rounded-full border px-5 text-sm font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-95 focus-within:ring-2 focus-within:ring-sunset',
                           selected ? 'border-sunset bg-sunset text-white' : 'border-stone/30 bg-white text-forest'
                         )}
                       >
@@ -95,12 +95,18 @@ export default function TripItinerarySection({ draft, onChange, errors }: DraftS
         })}
       </ol>
       {listError && (
-        <p role="alert" className="text-xs text-red-600">
+        <p role="alert" className="text-sm text-red-700">
           {listError}
         </p>
       )}
-      <Button type="button" variant="outline" size="sm" onClick={() => setDays([...days, emptyDay()])}>
-        <Plus size={14} aria-hidden="true" />
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="max-sm:w-full"
+        leadingIcon={<Plus size={16} aria-hidden="true" />}
+        onClick={() => setDays([...days, emptyDay()])}
+      >
         Add day
       </Button>
     </EditorSection>

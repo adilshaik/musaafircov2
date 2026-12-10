@@ -1,8 +1,15 @@
 import Container from '@/components/layout/Container'
+import CountUp from '@/components/motion/CountUp'
+import Stagger from '@/components/motion/Stagger'
+import StaggerItem from '@/components/motion/StaggerItem'
+import { cn } from '@/lib/utils'
 
 interface Stat {
-  value: string
+  value: number
   label: string
+  prefix?: string
+  suffix?: string
+  decimals?: number
   description?: string
 }
 
@@ -11,31 +18,54 @@ interface StatBandProps {
   dark?: boolean
 }
 
+const columnClasses: Record<number, string> = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-2 md:divide-x md:divide-stone/20',
+  3: 'grid-cols-2 md:grid-cols-3 md:divide-x md:divide-stone/20',
+  4: 'grid-cols-2 md:grid-cols-4 md:divide-x md:divide-stone/20',
+}
+
+// Animated figures band; renders nothing when there are no real numbers to show
 export default function StatBand({ stats, dark = false }: StatBandProps) {
-  const bg = dark ? 'bg-forest-light' : 'bg-sand-dark'
-  const valueColor = dark ? 'text-sunset' : 'text-sunset'
-  const labelColor = dark ? 'text-sand/60' : 'text-stone'
+  if (stats.length === 0) return null
+  const labelColor = dark ? 'text-sand/70' : 'text-stone'
 
   return (
-    <div className={bg}>
+    <div className={dark ? 'bg-forest-light' : 'bg-sand-dark'}>
       <Container>
-        <div className="grid grid-cols-2 md:grid-cols-4 md:divide-x divide-stone/20 py-6 sm:py-10 gap-y-4 md:gap-y-0">
+        <Stagger
+          className={cn(
+            'grid gap-y-2 py-6 sm:py-10 md:gap-y-0',
+            columnClasses[Math.min(stats.length, 4)]
+          )}
+        >
           {stats.map((stat) => (
-            <div key={stat.label} className="flex flex-col items-center py-2 sm:py-4 px-3 sm:px-6 text-center">
-              <span className={`font-accent text-2xl sm:text-3xl md:text-5xl leading-none ${valueColor}`}>
-                {stat.value}
+            <StaggerItem
+              key={stat.label}
+              className={cn(
+                'flex flex-col items-center px-3 py-4 text-center sm:px-6',
+                stats.length === 3 && 'last:col-span-2 md:last:col-span-1'
+              )}
+            >
+              <span className="font-accent text-4xl leading-none text-sunset tabular-nums sm:text-5xl md:text-6xl">
+                <CountUp
+                  value={stat.value}
+                  prefix={stat.prefix}
+                  suffix={stat.suffix}
+                  decimals={stat.decimals}
+                />
               </span>
-              <span className={`mt-1 text-[10px] sm:text-xs font-semibold uppercase tracking-wider ${labelColor}`}>
+              <span className={`mt-2 text-xs font-semibold uppercase tracking-wider ${labelColor}`}>
                 {stat.label}
               </span>
               {stat.description ? (
-                <span className={`mt-1 sm:mt-2 max-w-36 text-[10px] sm:text-xs leading-relaxed hidden sm:block ${labelColor}`}>
+                <span className={`mt-2 hidden max-w-40 text-xs leading-relaxed sm:block ${labelColor}`}>
                   {stat.description}
                 </span>
               ) : null}
-            </div>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       </Container>
     </div>
   )

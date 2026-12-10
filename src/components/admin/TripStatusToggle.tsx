@@ -34,15 +34,15 @@ export default function TripStatusToggle({ trip }: TripStatusToggleProps) {
         type="button"
         size="sm"
         variant="ghost"
-        disabled={pending}
-        aria-busy={pending}
+        className="max-md:w-full"
+        loading={pending}
         aria-label={`${publishing ? 'Publish' : 'Unpublish'} ${trip.title}`}
         onClick={toggle}
       >
-        {pending ? 'Saving…' : publishing ? 'Publish' : 'Unpublish'}
+        {publishing ? 'Publish' : 'Unpublish'}
       </Button>
       {error && (
-        <p role="alert" className="max-w-56 text-xs text-red-600">
+        <p role="alert" className="max-w-56 text-xs text-red-700">
           {error}
         </p>
       )}

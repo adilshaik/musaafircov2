@@ -1,16 +1,24 @@
 'use client'
 
-import { useState } from 'react'
-import { ChevronDown, Utensils, Home } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { ChevronDown, Home, Utensils } from 'lucide-react'
+import { m, useScroll, useSpring } from 'framer-motion'
 import type { ItineraryDay } from '@/types/trip'
+import Reveal from '@/components/motion/Reveal'
+import Collapsible from '@/components/trips/Collapsible'
 import { cn } from '@/lib/utils'
 
 interface ItineraryProps {
   days: ItineraryDay[]
 }
 
+// Timeline whose line draws itself as the section scrolls past; days expand independently
 export default function Itinerary({ days }: ItineraryProps) {
-  const [expanded, setExpanded] = useState<Set<number>>(new Set([1]))
+  const [expanded, setExpanded] = useState<Set<number>>(() => new Set(days.slice(0, 1).map((d) => d.day)))
+  const listRef = useRef<HTMLDivElement>(null)
+
+  const { scrollYProgress } = useScroll({ target: listRef, offset: ['start 75%', 'end 60%'] })
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 28, mass: 0.4 })
 
   const toggle = (day: number) =>
     setExpanded((prev) => {
@@ -21,63 +29,72 @@ export default function Itinerary({ days }: ItineraryProps) {
     })
 
   return (
-    <div className="space-y-3">
+    <div ref={listRef} className="relative">
+      <div aria-hidden="true" className="absolute top-5 bottom-5 left-5 w-0.5 -translate-x-1/2 rounded-full bg-stone/20">
+        <m.div style={{ scaleY: progress }} className="h-full origin-top rounded-full bg-sunset" />
+      </div>
+      <ol className="space-y-4">
+
       {days.map((day) => {
         const isOpen = expanded.has(day.day)
+        const panelId = `itinerary-day-${day.day}`
         return (
-          <div key={day.day} className="bg-white rounded-2xl overflow-hidden shadow-sm">
-            <button
-              onClick={() => toggle(day.day)}
-              aria-expanded={isOpen}
-              className="w-full flex items-center gap-4 p-5 text-left cursor-pointer hover:bg-sand/50 transition-colors"
-            >
-              <div className="w-10 h-10 rounded-xl bg-sunset/10 flex items-center justify-center shrink-0">
-                <span className="font-accent text-sunset text-lg">{day.day}</span>
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-xs text-stone font-semibold uppercase tracking-wider mb-0.5">
-                  Day {day.day}
-                </p>
-                <p className="font-semibold text-forest wrap-break-word">{day.title}</p>
-              </div>
-              <ChevronDown
-                size={18}
-                className={cn(
-                  'shrink-0 text-stone transition-transform duration-300',
-                  isOpen && 'rotate-180'
-                )}
-              />
-            </button>
-
-            <div
+          <Reveal key={day.day} as="li" variant="up" className="relative pl-14">
+            <span
+              aria-hidden="true"
               className={cn(
-                'grid transition-[grid-template-rows] duration-300',
-                isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                'absolute top-0 left-0 flex size-10 items-center justify-center rounded-full font-accent text-xl ring-4 ring-sand transition-colors duration-300',
+                isOpen ? 'bg-sunset-dark text-white' : 'bg-white text-sunset-dark shadow-soft'
               )}
             >
-              <div className="min-h-0 overflow-hidden">
-                <div className="space-y-4 border-t border-stone/10 px-5 pb-5">
-                  <p className="pt-4 text-sm leading-relaxed text-stone whitespace-pre-line wrap-break-word">
+              {day.day}
+            </span>
+
+            <div className="overflow-hidden rounded-3xl bg-white shadow-soft">
+              <button
+                type="button"
+                onClick={() => toggle(day.day)}
+                aria-expanded={isOpen}
+                aria-controls={panelId}
+                className="flex min-h-14 w-full cursor-pointer items-center gap-3 p-4 text-left transition-colors hover:bg-sand/60 focus-ring sm:p-5"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="mb-0.5 block text-xs font-semibold uppercase tracking-wider text-sunset-dark">
+                    Day {day.day}
+                  </span>
+                  <span className="block font-semibold text-forest wrap-break-word">{day.title}</span>
+                </span>
+                <ChevronDown
+                  size={20}
+                  aria-hidden="true"
+                  className={cn('shrink-0 text-stone transition-transform duration-300', isOpen && 'rotate-180')}
+                />
+              </button>
+
+              <Collapsible open={isOpen}>
+                <div id={panelId} className="space-y-3 border-t border-stone/10 px-4 pt-4 pb-5 sm:px-5">
+                  <p className="text-base leading-relaxed whitespace-pre-line text-stone wrap-break-word">
                     {day.description}
                   </p>
                   {day.meals && day.meals.length > 0 && (
-                    <p className="flex items-center gap-1.5 text-xs text-stone">
-                      <Utensils size={12} />
+                    <p className="flex items-center gap-2 text-sm text-stone">
+                      <Utensils size={14} className="shrink-0 text-sunset-dark" aria-hidden="true" />
                       {day.meals.join(' · ')}
                     </p>
                   )}
                   {day.stay && (
-                    <p className="flex items-center gap-1.5 text-xs text-stone wrap-break-word">
-                      <Home size={12} className="shrink-0" />
+                    <p className="flex items-center gap-2 text-sm text-stone wrap-break-word">
+                      <Home size={14} className="shrink-0 text-sunset-dark" aria-hidden="true" />
                       {day.stay}
                     </p>
                   )}
                 </div>
-              </div>
+              </Collapsible>
             </div>
-          </div>
+          </Reveal>
         )
       })}
+      </ol>
     </div>
   )
 }

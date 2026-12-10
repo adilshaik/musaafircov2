@@ -1,149 +1,86 @@
-'use client'
+import { ChevronDown, ShieldCheck, Users } from 'lucide-react'
+import Container from '@/components/layout/Container'
+import Button from '@/components/ui/Button'
+import Reveal from '@/components/motion/Reveal'
+import SplitText from '@/components/motion/SplitText'
+import Stagger from '@/components/motion/Stagger'
+import StaggerItem from '@/components/motion/StaggerItem'
+import HeroBackdrop from '@/components/home/HeroBackdrop'
+import HeroSearch from '@/components/home/HeroSearch'
 
-import Image from 'next/image'
-import { useRouter } from 'next/navigation'
-import { useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
-
-const months = [
-  'Oct 2026',
-  'Nov 2026',
-  'Dec 2026',
-  'Jan 2027',
-  'Feb 2027',
-  'Mar 2027',
+const trustChips = [
+  { icon: ShieldCheck, label: 'WMRT-certified guides' },
+  { icon: Users, label: 'Small groups' },
 ]
 
 export default function Hero() {
-  const reduce = useReducedMotion()
-  const router = useRouter()
-  const [destination, setDestination] = useState('')
-  const [month, setMonth] = useState('')
-
-  const initial = reduce ? { opacity: 0 } : { opacity: 0, y: 30 }
-  const animate = { opacity: 1, y: 0 }
-
-  const handleSearch = () => {
-    const params = new URLSearchParams()
-    if (destination) params.set('search', destination)
-    if (month) params.set('month', month)
-    router.push(`/trips${params.toString() ? '?' + params.toString() : ''}`)
-  }
-
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0 bg-forest">
-        <Image
-          src="https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&q=80&w=2000"
-          alt="Mountain landscape"
-          fill
-          priority
-          className="object-cover object-center opacity-45 animate-hero-zoom"
-          sizes="100vw"
-        />
-      </div>
+    <section className="relative isolate flex min-h-svh items-center overflow-hidden">
+      <HeroBackdrop />
 
-      {/* Overlay */}
-      <div className="absolute inset-0 bg-linear-to-b from-forest/20 via-forest/50 to-forest/85" />
+      <Container className="relative pb-28 pt-28 text-center sm:pb-32">
+        <div className="mx-auto max-w-4xl">
+          <Reveal variant="fade" delay={0.1}>
+            <p className="mb-5 flex items-center justify-center gap-3 text-xs font-semibold uppercase tracking-[0.28em] text-sunset sm:text-sm">
+              <span aria-hidden="true" className="h-px w-8 bg-sunset/60 sm:w-10" />
+              Small batches. Big stories.
+              <span aria-hidden="true" className="h-px w-8 bg-sunset/60 sm:w-10" />
+            </p>
+          </Reveal>
 
-      {/* Content */}
-      <div className="relative z-10 w-full max-w-3xl mx-auto px-4 sm:px-6 text-center pt-24 pb-16">
+          <SplitText
+            as="h1"
+            text="Safar. Log. Kahaniya."
+            by="word"
+            immediate
+            delay={0.2}
+            stagger={0.14}
+            className="font-display text-fluid-hero font-bold italic text-white"
+          />
 
-        {/* Eyebrow */}
-        <motion.div
-          initial={initial}
-          animate={animate}
-          transition={{ duration: 0.7, delay: 0.1, ease: 'easeOut' }}
-          className="flex items-center justify-center gap-3 mb-6"
-        >
-          <span className="block w-10 h-px bg-sunset/60" />
-          <span className="text-[0.65rem] font-semibold uppercase tracking-[0.35em] text-sunset">
-            Small Batches. Big Stories.
-          </span>
-          <span className="block w-10 h-px bg-sunset/60" />
-        </motion.div>
+          <Reveal delay={0.75}>
+            <p className="mx-auto mt-5 max-w-2xl text-fluid-lead text-white/85">
+              Treks, weekend trips and road trips across India with 8 strangers who
+              won&rsquo;t stay strangers for long.
+            </p>
+          </Reveal>
 
-        {/* Title */}
-        <motion.h1
-          initial={initial}
-          animate={animate}
-          transition={{ duration: 0.7, delay: 0.25, ease: 'easeOut' }}
-          className="font-display font-bold italic text-white leading-none tracking-tight mb-6"
-          style={{ fontSize: 'clamp(3.5rem, 9vw, 7.5rem)' }}
-        >
-          Safar. Log.<br />Kahaniya.
-        </motion.h1>
+          <Reveal delay={0.9} className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:justify-center sm:gap-4">
+            <Button href="/trips" size="lg" className="w-full sm:w-auto">
+              Explore upcoming trips
+            </Button>
+            <Button href="/about" size="lg" variant="outlineLight" className="w-full sm:w-auto">
+              Our story
+            </Button>
+          </Reveal>
 
-        {/* Subtitle */}
-        <motion.p
-          initial={initial}
-          animate={animate}
-          transition={{ duration: 0.7, delay: 0.4, ease: 'easeOut' }}
-          className="font-light text-white/85 tracking-wide mb-10 leading-relaxed"
-          style={{ fontSize: 'clamp(0.95rem, 2vw, 1.15rem)' }}
-        >
-          Experience the world with 8 strangers<br className="hidden sm:block" />
-          who won&rsquo;t stay strangers for long.
-        </motion.p>
+          <Reveal delay={1.05} className="mt-8 md:mt-10">
+            <HeroSearch />
+          </Reveal>
 
-        {/* Search bar */}
-        <motion.div
-          initial={initial}
-          animate={animate}
-          transition={{ duration: 0.7, delay: 0.55, ease: 'easeOut' }}
-          className="flex flex-col sm:flex-row bg-white/8 backdrop-blur-xl border border-white/18 rounded-2xl overflow-hidden max-w-2xl mx-auto"
-          style={{ boxShadow: '0 20px 60px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(217,119,6,0.15)' }}
-        >
-          {/* Destination */}
-          <div className="flex-1 px-6 py-5 border-b border-white/10 sm:border-b-0 sm:border-r text-left">
-            <label className="block text-[0.6rem] font-semibold uppercase tracking-[0.25em] text-white/50 mb-1">
-              Destination
-            </label>
-            <input
-              type="text"
-              placeholder="Where to?"
-              value={destination}
-              onChange={(e) => setDestination(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-              className="bg-transparent border-none outline-none text-white placeholder:text-white/45 text-sm w-full"
-            />
-          </div>
+          <Stagger as="ul" delay={1.2} className="mt-8 flex flex-wrap justify-center gap-2 sm:gap-3">
+            {trustChips.map((chip) => (
+              <StaggerItem
+                as="li"
+                key={chip.label}
+                variant="scale"
+                className="glass-dark flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-sand ring-1 ring-white/10"
+              >
+                <chip.icon size={16} aria-hidden="true" className="text-sunset" />
+                {chip.label}
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </div>
+      </Container>
 
-          {/* Month */}
-          <div className="flex-1 px-6 py-5 border-b border-white/10 sm:border-b-0 sm:border-r text-left">
-            <label className="block text-[0.6rem] font-semibold uppercase tracking-[0.25em] text-white/50 mb-1">
-              Batch Month
-            </label>
-            <select
-              value={month}
-              onChange={(e) => setMonth(e.target.value)}
-              className="bg-transparent border-none outline-none text-sm w-full cursor-pointer text-white/80 [&>option]:bg-forest [&>option]:text-white"
-            >
-              <option value="">Any Month</option>
-              {months.map((m) => (
-                <option key={m} value={m}>{m}</option>
-              ))}
-            </select>
-          </div>
-
-          {/* Button */}
-          <div className="p-2 flex items-center">
-            <button
-              onClick={handleSearch}
-              className="bg-sunset hover:bg-sunset-dark text-white text-[0.65rem] font-bold uppercase tracking-[0.2em] px-7 py-4 rounded-xl transition-colors w-full sm:w-auto whitespace-nowrap cursor-pointer"
-            >
-              Find My Batch →
-            </button>
-          </div>
-        </motion.div>
-      </div>
-
-      {/* Scroll indicator */}
-      <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 animate-bounce">
-        <div className="w-px h-10 bg-linear-to-b from-transparent to-white/50" />
-        <span className="text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-white/50">Scroll</span>
-      </div>
+      <a
+        href="#trips"
+        aria-label="Scroll to upcoming trips"
+        className="absolute inset-x-0 bottom-3 mx-auto flex size-11 animate-float items-center justify-center rounded-full text-white/80 transition-colors hover:text-white focus-ring"
+      >
+        <ChevronDown size={28} aria-hidden="true" />
+      </a>
     </section>
   )
 }

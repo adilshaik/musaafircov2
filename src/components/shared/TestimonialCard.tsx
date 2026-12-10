@@ -1,4 +1,4 @@
-import { Star } from 'lucide-react'
+import { Quote, Star } from 'lucide-react'
 import type { Testimonial } from '@/types/testimonial'
 import { cn } from '@/lib/utils'
 
@@ -12,47 +12,53 @@ export default function TestimonialCard({
   dark = false,
 }: TestimonialCardProps) {
   return (
-    <div
+    <figure
       className={cn(
-        'rounded-3xl p-6 flex flex-col gap-4 h-full',
-        dark ? 'bg-forest-light' : 'bg-white shadow-sm'
+        'relative flex h-full flex-col gap-4 overflow-hidden rounded-3xl p-6 transition-[transform,box-shadow] duration-300 ease-out-expo hover:-translate-y-1 active:scale-[0.98] sm:p-8',
+        dark
+          ? 'bg-forest-light ring-1 ring-white/10'
+          : 'bg-white shadow-soft hover:shadow-lift'
       )}
     >
-      {/* Stars */}
-      <div className="flex gap-0.5">
+      <Quote
+        aria-hidden="true"
+        size={64}
+        className="absolute -right-2 -top-2 text-sunset/10"
+      />
+
+      <div className="flex gap-0.5" role="img" aria-label={`${testimonial.rating} out of 5 stars`}>
         {Array.from({ length: 5 }).map((_, i) => (
           <Star
             key={i}
-            size={14}
-            className={
-              i < testimonial.rating ? 'text-sunset fill-sunset' : 'text-stone/30'
-            }
+            size={16}
+            aria-hidden="true"
+            className={i < testimonial.rating ? 'fill-sunset text-sunset' : 'text-stone/30'}
           />
         ))}
       </div>
 
-      <p
+      <blockquote
         className={cn(
-          'font-display italic text-base leading-relaxed flex-1',
-          dark ? 'text-sand/80' : 'text-forest/80'
+          'relative flex-1 font-display text-base italic leading-relaxed sm:text-lg',
+          dark ? 'text-sand/85' : 'text-forest/85'
         )}
       >
         &ldquo;{testimonial.text}&rdquo;
-      </p>
+      </blockquote>
 
-      <div className="flex items-center gap-3 pt-2 border-t border-stone/10">
-        <div className="w-9 h-9 rounded-full bg-sunset/20 flex items-center justify-center shrink-0">
-          <span className="text-xs font-bold text-sunset">
-            {testimonial.initials}
-          </span>
+      <figcaption className="flex items-center gap-3 border-t border-stone/15 pt-4">
+        <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-sunset/15">
+          <span className="text-xs font-bold text-sunset-dark">{testimonial.initials}</span>
         </div>
-        <div>
-          <p className={cn('text-sm font-semibold', dark ? 'text-sand' : 'text-forest')}>
+        <div className="min-w-0">
+          <p className={cn('truncate text-sm font-semibold', dark ? 'text-sand' : 'text-forest')}>
             {testimonial.name}
           </p>
-          <p className="text-xs text-stone">{testimonial.trip}</p>
+          <p className={cn('truncate text-xs', dark ? 'text-sand/60' : 'text-stone')}>
+            {testimonial.trip}
+          </p>
         </div>
-      </div>
-    </div>
+      </figcaption>
+    </figure>
   )
 }

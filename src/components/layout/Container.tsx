@@ -5,6 +5,7 @@ interface ContainerProps extends HTMLAttributes<HTMLDivElement> {
   narrow?: boolean
 }
 
+// Width-capped, fluid-gutter wrapper; stops growing on ultra-wide screens
 export default function Container({
   children,
   className,
@@ -14,8 +15,8 @@ export default function Container({
   return (
     <div
       className={cn(
-        'mx-auto w-full px-4 sm:px-6 lg:px-8',
-        narrow ? 'max-w-3xl' : 'max-w-7xl',
+        'mx-auto w-full px-gutter',
+        narrow ? 'max-w-3xl' : 'max-w-7xl 2xl:max-w-[88rem]',
         className
       )}
       {...props}

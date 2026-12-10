@@ -12,6 +12,7 @@ interface TestimonialRow {
   trip_slug: string
   trip_title: string | null
   created_at: Date | string
+  photo: string | null
 }
 
 /** "Asha Rao" becomes "Asha R."; a single name is kept as is. */
@@ -27,28 +28,109 @@ export function displayName(fullName: string | null): { name: string; initials: 
   }
 }
 
+function toTestimonial(row: TestimonialRow): Testimonial {
+  return {
+    id: row.id,
+    ...displayName(row.user_name),
+    text: row.body.trim(),
+    trip: row.trip_title ?? row.trip_slug,
+    tripSlug: row.trip_slug,
+    date: toIso(row.created_at).slice(0, 10),
+    rating: row.rating as Testimonial['rating'],
+    photo: row.photo || undefined,
+  }
+}
+
 /** Random reviews of still-confirmed bookings rated 4+ that include written feedback. */
 export async function getRandomTestimonials(limit = 10): Promise<Testimonial[]> {
   const count = Math.min(Math.max(Math.trunc(limit), 1), 50)
   const rows = (await sql`
     SELECT r.id, u.name AS user_name, r.body, r.rating, r.trip_slug,
-      t.title AS trip_title, r.created_at
+      t.title AS trip_title, r.created_at, p.url AS photo
     FROM reviews r
     JOIN bookings b ON b.id = r.booking_id AND b.status = 'confirmed'
     JOIN users u ON u.id = r.user_id
-    LEFT JOIN trips t ON t.slug = r.trip_slug
+    JOIN trips t ON t.slug = r.trip_slug AND t.status = 'published'
+    LEFT JOIN LATERAL (
+      SELECT img AS url FROM (
+        SELECT t.hero_image AS img
+        UNION ALL
+        SELECT e FROM jsonb_array_elements_text(
+          CASE WHEN jsonb_typeof(t.gallery) = 'array' THEN t.gallery ELSE '[]'::jsonb END
+        ) AS e
+      ) imgs
+      WHERE btrim(img) <> ''
+      ORDER BY random()
+      LIMIT 1
+    ) p ON true
     WHERE r.rating >= 4 AND r.body IS NOT NULL AND btrim(r.body) <> ''
     ORDER BY random()
     LIMIT ${count}::int
   `) as TestimonialRow[]
-  return rows.map((row) => ({
-    id: row.id,
-    ...displayName(row.user_name),
-    text: row.body.trim(),
-    trip: row.trip_title ?? row.trip_slug,
-    date: toIso(row.created_at).slice(0, 10),
-    rating: row.rating as Testimonial['rating'],
-  }))
+  return rows.map(toTestimonial)
+}
+
+export interface StoriesPage {
+  stories: Testimonial[]
+  total: number
+  page: number
+  pageCount: number
+}
+
+/** Paginated 4-5 star written reviews of confirmed bookings, newest first, each with a random trip photo. */
+export async function listStories({
+  page = 1,
+  pageSize = 12,
+}: { page?: number; pageSize?: number } = {}): Promise<StoriesPage> {
+  const size = Math.min(Math.max(Math.trunc(pageSize) || 12, 1), 50)
+  const countRows = (await sql`
+    SELECT count(*)::int AS total
+    FROM reviews r
+    JOIN bookings b ON b.id = r.booking_id AND b.status = 'confirmed'
+    JOIN trips t ON t.slug = r.trip_slug AND t.status = 'published'
+    WHERE r.rating >= 4 AND r.body IS NOT NULL AND btrim(r.body) <> ''
+  `) as { total: number }[]
+  const total = countRows[0]?.total ?? 0
+  const pageCount = Math.max(1, Math.ceil(total / size))
+  const current = Math.min(Math.max(Math.trunc(page) || 1, 1), pageCount)
+  if (total === 0) return { stories: [], total: 0, page: 1, pageCount: 1 }
+  const offset = (current - 1) * size
+  const rows = (await sql`
+    SELECT r.id, u.name AS user_name, r.body, r.rating, r.trip_slug,
+      t.title AS trip_title, r.created_at, p.url AS photo
+    FROM reviews r
+    JOIN bookings b ON b.id = r.booking_id AND b.status = 'confirmed'
+    JOIN users u ON u.id = r.user_id
+    JOIN trips t ON t.slug = r.trip_slug AND t.status = 'published'
+    LEFT JOIN LATERAL (
+      SELECT img AS url FROM (
+        SELECT t.hero_image AS img
+        UNION ALL
+        SELECT e FROM jsonb_array_elements_text(
+          CASE WHEN jsonb_typeof(t.gallery) = 'array' THEN t.gallery ELSE '[]'::jsonb END
+        ) AS e
+      ) imgs
+      WHERE btrim(img) <> ''
+      ORDER BY random()
+      LIMIT 1
+    ) p ON true
+    WHERE r.rating >= 4 AND r.body IS NOT NULL AND btrim(r.body) <> ''
+    ORDER BY r.created_at DESC, r.id DESC
+    LIMIT ${size}::int OFFSET ${offset}::int
+  `) as TestimonialRow[]
+  return { stories: rows.map(toTestimonial), total, page: current, pageCount }
+}
+
+/** Honest summary over ALL reviews of confirmed bookings (any rating, with or without text). */
+export async function getStorySummary(): Promise<{ average: number | null; count: number }> {
+  const rows = (await sql`
+    SELECT avg(r.rating)::float8 AS average, count(*)::int AS count
+    FROM reviews r
+    JOIN bookings b ON b.id = r.booking_id AND b.status = 'confirmed'
+    JOIN trips t ON t.slug = r.trip_slug AND t.status = 'published'
+  `) as { average: number | null; count: number }[]
+  const row = rows[0]
+  return { average: row && row.count > 0 ? row.average : null, count: row?.count ?? 0 }
 }
 
 export async function getTripReviewStats(slug: string): Promise<TripReviewStats> {

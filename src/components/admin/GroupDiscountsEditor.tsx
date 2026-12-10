@@ -82,7 +82,7 @@ export default function GroupDiscountsEditor({ tripSlug, tiers }: GroupDiscounts
       )}
       <ul className="space-y-3">
         {rows.map((row, index) => (
-          <li key={row.key} className="grid grid-cols-[1fr_1fr_auto] items-end gap-3">
+          <li key={row.key} className="grid grid-cols-2 gap-3 rounded-2xl bg-sand/60 p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end sm:bg-transparent sm:p-0">
             <Input
               label="From travellers"
               id={`tier-min-${row.key}`}
@@ -108,22 +108,29 @@ export default function GroupDiscountsEditor({ tripSlug, tiers }: GroupDiscounts
               type="button"
               variant="ghost"
               size="sm"
+              className="col-span-2 sm:col-span-1"
+              leadingIcon={<Trash2 size={16} aria-hidden="true" />}
               aria-label={`Remove tier ${index + 1}`}
               onClick={() => removeRow(row.key)}
             >
-              <Trash2 size={16} aria-hidden="true" />
+              Remove
             </Button>
           </li>
         ))}
       </ul>
       {error && <Alert>{error}</Alert>}
       {saved && <Alert variant="info">Group discounts saved.</Alert>}
-      <div className="flex flex-wrap gap-3">
-        <Button type="button" variant="outline" size="sm" onClick={addRow}>
-          <Plus size={16} aria-hidden="true" />
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          leadingIcon={<Plus size={16} aria-hidden="true" />}
+          onClick={addRow}
+        >
           Add tier
         </Button>
-        <Button type="submit" size="sm" disabled={pending} aria-busy={pending}>
+        <Button type="submit" size="sm" loading={pending}>
           {pending ? 'Saving…' : 'Save discounts'}
         </Button>
       </div>

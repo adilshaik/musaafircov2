@@ -1,10 +1,16 @@
-import { Pencil, Plus, UserRound, X } from 'lucide-react'
+'use client'
+
+import { AnimatePresence, m } from 'framer-motion'
+import { Plus, UserRound } from 'lucide-react'
 import Button from '@/components/ui/Button'
+import ChoiceCard from '@/components/forms/ChoiceCard'
+import NewTravellerCard from '@/components/bookings/NewTravellerCard'
+import SeatMeter from '@/components/bookings/SeatMeter'
+import TravellerAvatar from '@/components/travellers/TravellerAvatar'
 import { travellerSummary } from '@/components/travellers/travellerSummary'
 import type { SelectedTraveller } from '@/components/bookings/bookingSelection'
 import { errorsUnder, type FieldErrors } from '@/components/forms/formValues'
-import { cn } from '@/lib/utils'
-import { travellerDisplayName, type FieldDef } from '@/lib/forms/types'
+import type { FieldDef } from '@/lib/forms/types'
 import type { SavedTraveller } from '@/types/booking'
 
 interface TravellerSelectorProps {
@@ -20,7 +26,7 @@ interface TravellerSelectorProps {
   onRemove: (key: string) => void
 }
 
-const CARD_CLASSES = 'rounded-2xl border-2 p-4 transition-colors'
+const ENTER = { opacity: 0, scale: 0.96 }
 
 export default function TravellerSelector({
   savedTravellers,
@@ -49,15 +55,24 @@ export default function TravellerSelector({
   }
 
   return (
-    <div className="space-y-5">
-      <p className="text-sm text-stone" aria-live="polite">
-        {selected.length} of {maxTravellers} selected
-        {atCap && ' — this is the most you can book on this departure.'}
-      </p>
+    <div className="space-y-6">
+      <div className="space-y-2 rounded-2xl bg-sand-dark p-4">
+        <p className="flex items-baseline justify-between gap-3" aria-live="polite">
+          <span className="text-base font-semibold text-forest">Travellers</span>
+          <span className="font-accent text-3xl leading-none text-forest">
+            {selected.length}
+            <span className="text-stone"> / {maxTravellers}</span>
+          </span>
+        </p>
+        <SeatMeter filled={selected.length / maxTravellers} low={atCap} />
+        {atCap && (
+          <p className="text-sm text-sunset-dark">This is the most you can book on this departure.</p>
+        )}
+      </div>
 
       {savedTravellers.length > 0 && (
         <fieldset className="space-y-3">
-          <legend className="mb-1 text-sm font-semibold text-forest">Saved travellers</legend>
+          <legend className="mb-2 text-sm font-semibold text-forest">Saved travellers</legend>
           <ul className="grid gap-3 sm:grid-cols-2">
             {savedTravellers.map((traveller) => {
               const checked = selected.some((entry) => entry.kind === 'saved' && entry.id === traveller.id)
@@ -65,30 +80,25 @@ export default function TravellerSelector({
               const messages = messagesFor(traveller.id)
               return (
                 <li key={traveller.id}>
-                  <label
-                    className={cn(
-                      CARD_CLASSES,
-                      'flex items-start gap-3 has-focus-visible:ring-2 has-focus-visible:ring-sunset',
-                      checked ? 'border-sunset bg-sunset/5' : 'border-stone/20 bg-white',
-                      !checked && atCap ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:border-sunset/60'
-                    )}
+                  <ChoiceCard
+                    type="checkbox"
+                    checked={checked}
+                    disabled={!checked && atCap}
+                    onChange={() => onToggleSaved(traveller.id)}
+                    invalid={messages.length > 0}
                   >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      disabled={!checked && atCap}
-                      onChange={() => onToggleSaved(traveller.id)}
-                      className="mt-1 size-4 accent-sunset focus-visible:outline-none"
-                    />
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-semibold text-forest">
-                        {traveller.label}
+                    <span className="flex items-center gap-3">
+                      <TravellerAvatar name={traveller.label} />
+                      <span className="min-w-0">
+                        <span className="block truncate text-base font-semibold text-forest">
+                          {traveller.label}
+                        </span>
+                        {summary && <span className="block text-sm text-stone">{summary}</span>}
                       </span>
-                      {summary && <span className="block text-xs text-stone">{summary}</span>}
                     </span>
-                  </label>
+                  </ChoiceCard>
                   {messages.map((message) => (
-                    <p key={message} role="alert" className="mt-1 text-xs text-red-600">
+                    <p key={message} role="alert" className="mt-1 text-sm text-red-700">
                       {message}
                     </p>
                   ))}
@@ -103,61 +113,54 @@ export default function TravellerSelector({
         <div className="space-y-3">
           <h3 className="text-sm font-semibold text-forest">Added for this booking</h3>
           <ul className="grid gap-3 sm:grid-cols-2">
-            {newTravellers.map((entry) => {
-              const name = travellerDisplayName(entry.values)
-              const summary = travellerSummary(fields, entry.values)
-              const messages = messagesFor(entry.key)
-              return (
-                <li key={entry.key} className={cn(CARD_CLASSES, 'border-sunset bg-sunset/5')}>
-                  <p className="truncate text-sm font-semibold text-forest">{name}</p>
-                  {summary && <p className="text-xs text-stone">{summary}</p>}
-                  <div className="mt-3 flex gap-2">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      aria-label={`Edit ${name}`}
-                      onClick={() => onEdit(entry.key)}
-                    >
-                      <Pencil size={14} aria-hidden="true" />
-                      Edit
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      aria-label={`Remove ${name}`}
-                      onClick={() => onRemove(entry.key)}
-                    >
-                      <X size={14} aria-hidden="true" />
-                      Remove
-                    </Button>
-                  </div>
-                  {messages.map((message) => (
-                    <p key={message} role="alert" className="mt-2 text-xs text-red-600">
-                      {message}
-                    </p>
-                  ))}
-                </li>
-              )
-            })}
+            <AnimatePresence initial={false}>
+              {newTravellers.map((entry) => (
+                <m.li
+                  key={entry.key}
+                  layout
+                  initial={ENTER}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={ENTER}
+                  transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                  className="self-start"
+                >
+                  <NewTravellerCard
+                    values={entry.values}
+                    fields={fields}
+                    messages={messagesFor(entry.key)}
+                    onEdit={() => onEdit(entry.key)}
+                    onRemove={() => onRemove(entry.key)}
+                  />
+                </m.li>
+              ))}
+            </AnimatePresence>
           </ul>
         </div>
       )}
 
       {errors.travellers?.map((message) => (
-        <p key={message} role="alert" className="text-sm text-red-600">
+        <p key={message} role="alert" className="text-base text-red-700 sm:text-sm">
           {message}
         </p>
       ))}
 
-      <div className="flex flex-wrap gap-3">
-        <Button type="button" variant="outline" size="sm" disabled={atCap} onClick={onAdd}>
-          <Plus size={16} aria-hidden="true" />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Button
+          type="button"
+          variant="outline"
+          disabled={atCap}
+          leadingIcon={<Plus size={18} aria-hidden="true" />}
+          onClick={onAdd}
+        >
           Add traveller
         </Button>
-        <Button type="button" variant="ghost" size="sm" disabled={atCap} onClick={onAddMyself}>
-          <UserRound size={16} aria-hidden="true" />
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={atCap}
+          leadingIcon={<UserRound size={18} aria-hidden="true" />}
+          onClick={onAddMyself}
+        >
           Add myself
         </Button>
       </div>

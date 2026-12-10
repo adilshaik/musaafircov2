@@ -17,19 +17,15 @@ export default function Section({
 }: SectionProps) {
   return (
     <Tag
-      className={cn(
-        'py-16 md:py-24',
-        dark ? 'bg-forest text-sand' : 'bg-sand',
-        className
-      )}
+      className={cn('py-section', dark ? 'bg-forest text-sand' : 'bg-sand', className)}
       {...props}
     >
       {label && (
-        <div className="mx-auto mb-3 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto mb-3 w-full max-w-7xl px-gutter 2xl:max-w-[88rem]">
           <p
             className={cn(
               'text-xs font-semibold uppercase tracking-[0.2em]',
-              dark ? 'text-sunset' : 'text-sunset'
+              dark ? 'text-sunset' : 'text-sunset-dark'
             )}
           >
             {label}
