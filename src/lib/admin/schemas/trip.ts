@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { termsClausesSchema } from '@/lib/admin/schemas/terms'
+import { isDriveFolderUrl, isDriveUrl, normalizeImageUrl } from '@/lib/image-url'
 
 export const TRIP_TYPES = ['trek', 'weekend', 'backpacking', 'roadtrip'] as const
 export const DIFFICULTIES = ['easy', 'moderate', 'challenging', 'tough'] as const
@@ -16,11 +17,21 @@ export const slugSchema = z
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and single hyphens.')
   .refine((slug) => !RESERVED_SLUGS.includes(slug), 'This slug is reserved. Choose another.')
 
-/** Absolute http(s) URL or a site-relative path such as /images/trip.jpg. */
+/**
+ * Absolute http(s) URL or a site-relative path such as /images/trip.jpg.
+ * Google Drive file links are rewritten to a directly loadable image URL.
+ */
 export const imageRefSchema = z
   .string()
   .trim()
   .max(2000, 'Image link is too long.')
+  .refine((value) => !isDriveFolderUrl(value), {
+    message: 'This is a Drive folder link. Share a single image file (Anyone with the link) and paste its link.',
+  })
+  .transform(normalizeImageUrl)
+  .refine((value) => !isDriveUrl(value), {
+    message: 'Paste a link to a single shared image file.',
+  })
   .refine((value) => /^https?:\/\/\S+$/.test(value) || /^\/(?!\/)\S*$/.test(value), {
     message: 'Enter a full https:// link or a path starting with /.',
   })

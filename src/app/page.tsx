@@ -1,5 +1,6 @@
 import { getFeaturedTrips } from '@/lib/trips'
-import { testimonials } from '@/data/testimonials'
+import { testimonials as fallbackTestimonials } from '@/data/testimonials'
+import { getRandomTestimonials } from '@/lib/reviews/queries'
 import Hero from '@/components/home/Hero'
 import FeaturedTrips from '@/components/home/FeaturedTrips'
 import WhyMusaafir from '@/components/home/WhyMusaafir'
@@ -19,8 +20,19 @@ const stats = [
   { value: '100%', label: 'Safety record' },
 ]
 
+const MIN_REAL_REVIEWS = 3
+
+async function loadTestimonials() {
+  try {
+    const real = await getRandomTestimonials(10)
+    return real.length >= MIN_REAL_REVIEWS ? real : fallbackTestimonials
+  } catch {
+    return fallbackTestimonials
+  }
+}
+
 export default async function HomePage() {
-  const featured = await getFeaturedTrips()
+  const [featured, testimonials] = await Promise.all([getFeaturedTrips(), loadTestimonials()])
 
   return (
     <>

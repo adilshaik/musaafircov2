@@ -5,6 +5,8 @@ import StringListEditor from '@/components/admin/StringListEditor'
 import { errorOf } from '@/components/admin/fieldErrors'
 import type { DraftSectionProps } from '@/components/admin/trip-editor/tripDraft'
 
+const DRIVE_HINT = 'You can paste a Google Drive link. Share the file as "Anyone with the link" first.'
+
 export default function TripMediaSection({ draft, onChange, errors }: DraftSectionProps) {
   return (
     <EditorSection
@@ -21,6 +23,7 @@ export default function TripMediaSection({ draft, onChange, errors }: DraftSecti
           onChange={(event) => onChange({ heroImage: event.target.value })}
           error={errorOf(errors, 'heroImage')}
         />
+        <p className="text-xs text-stone">{DRIVE_HINT}</p>
         <ImagePreview src={draft.heroImage} alt="Hero image preview" />
       </div>
       <StringListEditor
@@ -28,6 +31,7 @@ export default function TripMediaSection({ draft, onChange, errors }: DraftSecti
         label="Gallery"
         noun="photo"
         items={draft.gallery}
+        hint={DRIVE_HINT}
         onChange={(gallery) => onChange({ gallery })}
         errors={errors}
         placeholder="https://…"

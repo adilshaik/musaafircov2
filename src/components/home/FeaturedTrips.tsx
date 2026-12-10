@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import type { Trip } from '@/types/trip'
 import Container from '@/components/layout/Container'
+import { tripAvailability } from '@/lib/bookings/departures'
 import TripCard from '@/components/trips/TripCard'
 import SectionLabel from '@/components/shared/SectionLabel'
 import RevealOnScroll from '@/components/shared/RevealOnScroll'
@@ -32,7 +33,7 @@ export default function FeaturedTrips({ trips }: FeaturedTripsProps) {
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 items-stretch">
           {trips.map((trip, i) => (
             <RevealOnScroll key={trip.slug} delay={i * 0.1} className="h-full">
-              <TripCard trip={trip} />
+              <TripCard trip={trip} availability={tripAvailability(trip)} />
             </RevealOnScroll>
           ))}
         </div>

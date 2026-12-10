@@ -18,7 +18,7 @@ const LOW_SEATS = 3
 
 function unavailableReason(choice: DepartureChoice): string | null {
   if (choice.departed) return 'Departed'
-  return choice.availability.seatsLeft <= 0 ? 'Sold out' : null
+  return choice.availability.seatsLeft <= 0 ? 'Fully booked' : null
 }
 
 export default function DeparturePicker({ tripSlug, choices }: DeparturePickerProps) {

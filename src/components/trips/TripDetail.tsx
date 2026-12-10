@@ -26,7 +26,7 @@ export default function TripDetail({ trip, showBooking = true }: TripDetailProps
 
   return (
     <>
-      <TripHero trip={trip} />
+      <TripHero trip={trip} showAvailability={showBooking} />
 
       <div className="bg-sand pb-24 lg:pb-12">
         <Container className="py-10">

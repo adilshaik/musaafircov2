@@ -1,4 +1,4 @@
-import type { TripDate } from '@/types/trip'
+import type { Trip, TripDate } from '@/types/trip'
 
 /** An unpaid booking holds its seats for this long. */
 export const BOOKING_HOLD_MINUTES = 30
@@ -31,4 +31,39 @@ export function formatDepartureLabel(departure: Pick<TripDate, 'startDate' | 'en
 /** True once the departure's start date (ISO YYYY-MM-DD, UTC) is before today. */
 export function isDeparturePast(departure: Pick<TripDate, 'startDate'>, now = new Date()): boolean {
   return departure.startDate < now.toISOString().slice(0, 10)
+}
+
+const indiaDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' })
+
+/** Today's calendar date in India (YYYY-MM-DD). Trips run on Indian dates. */
+function todayInIndia(now: Date): string {
+  return indiaDate.format(now)
+}
+
+/** True once the departure's end date (YYYY-MM-DD) is before today in India (Asia/Kolkata). */
+export function isDepartureCompleted(endDate: string, now = new Date()): boolean {
+  return endDate < todayInIndia(now)
+}
+
+export type DepartureState = 'completed' | 'full' | 'open'
+
+export function departureState(
+  departure: Pick<TripDate, 'endDate' | 'slotsLeft'>,
+  now = new Date(),
+): DepartureState {
+  if (isDepartureCompleted(departure.endDate, now)) return 'completed'
+  return departure.slotsLeft <= 0 ? 'full' : 'open'
+}
+
+/** Trip-level state: completed when every departure has ended, full when none of the rest has seats. */
+export function tripAvailability(
+  trip: Pick<Trip, 'dates'>,
+  now = new Date(),
+): { state: DepartureState; nextDeparture: TripDate | undefined } {
+  const upcoming = trip.dates.filter((date) => !isDepartureCompleted(date.endDate, now))
+  const withSeats = upcoming.find((date) => date.slotsLeft > 0)
+  const nextDeparture = withSeats ?? upcoming[0]
+  if (trip.dates.length > 0 && upcoming.length === 0) return { state: 'completed', nextDeparture }
+  if (upcoming.length > 0 && !withSeats) return { state: 'full', nextDeparture }
+  return { state: 'open', nextDeparture }
 }

@@ -1,6 +1,7 @@
 import 'server-only'
 import { sql } from '@/lib/db'
 import { requireAdmin } from '@/lib/auth/require-admin'
+import { BOOKING_HOLD_MINUTES } from '@/lib/bookings/departures'
 import type { AdminTrip, Difficulty, ItineraryDay, Trip, TripDate, TripStatus, TripType } from '@/types/trip'
 
 interface TripRow {
@@ -28,7 +29,7 @@ interface TripRow {
   terms_template_id: string | null
   created_at: string | Date
   updated_at: string | Date
-  dates: { id: string; startDate: string; endDate: string; slotsTotal: number; priceOverride: number | null }[]
+  dates: { id: string; startDate: string; endDate: string; slotsTotal: number; seatsTaken: number; priceOverride: number | null }[]
 }
 
 const toIso = (value: string | Date) => new Date(value).toISOString()
@@ -39,8 +40,8 @@ function toTrip(row: TripRow): Trip {
     startDate: d.startDate,
     endDate: d.endDate,
     slotsTotal: d.slotsTotal,
-    // Seats actually taken are computed from bookings where availability matters.
-    slotsLeft: d.slotsTotal,
+    // Live bookings (paid, awaiting review, or unexpired holds) already count against the seats.
+    slotsLeft: Math.max(0, d.slotsTotal - d.seatsTaken),
     ...(d.priceOverride != null ? { priceOverride: Number(d.priceOverride) } : {}),
   }))
   return {
@@ -95,6 +96,15 @@ async function selectTrips(opts: { includeDrafts: boolean; slug?: string; featur
           'startDate', to_char(d.start_date, 'YYYY-MM-DD'),
           'endDate', to_char(d.end_date, 'YYYY-MM-DD'),
           'slotsTotal', d.slots_total,
+          'seatsTaken', COALESCE((
+            SELECT SUM(b.travellers_count) FROM bookings b
+            WHERE b.trip_slug = d.trip_slug
+              AND b.departure_id = d.id
+              AND (
+                b.status IN ('payment_submitted', 'confirmed')
+                OR (b.status = 'pending_payment' AND b.created_at > now() - make_interval(mins => ${BOOKING_HOLD_MINUTES}::int))
+              )
+          ), 0)::int,
           'priceOverride', d.price_override
         ) ORDER BY d.sort_order, d.start_date, d.id)
         FROM trip_departures d WHERE d.trip_slug = t.slug

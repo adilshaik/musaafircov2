@@ -2,7 +2,10 @@ import type { Metadata } from 'next'
 import Container from '@/components/layout/Container'
 import PageHeader from '@/components/layout/PageHeader'
 import Button from '@/components/ui/Button'
+import Badge from '@/components/ui/Badge'
 import BookingStatusBadge from '@/components/bookings/BookingStatusBadge'
+import ReviewForm from '@/components/reviews/ReviewForm'
+import StarRating from '@/components/reviews/StarRating'
 import { requireUser } from '@/lib/auth/require-user'
 import { listBookingsForUser } from '@/lib/bookings/queries'
 import { formatDateTime, formatPaise } from '@/lib/format'
@@ -34,6 +37,7 @@ export default async function BookingsPage() {
             <ul className="space-y-4">
               {bookings.map((booking) => {
                 const payable = booking.status === 'pending_payment' && !booking.holdExpired
+                const reviewable = booking.status === 'confirmed' && booking.departureCompleted
                 return (
                   <li
                     key={booking.id}
@@ -44,7 +48,10 @@ export default async function BookingsPage() {
                         <h2 className="font-display text-xl font-bold text-forest">{booking.tripTitle}</h2>
                         <p className="text-sm text-stone">{booking.departureLabel}</p>
                       </div>
-                      <BookingStatusBadge status={booking.status} holdExpired={booking.holdExpired} />
+                      <div className="flex flex-wrap items-center gap-2">
+                        {booking.departureCompleted && <Badge variant="stone">Trip completed</Badge>}
+                        <BookingStatusBadge status={booking.status} holdExpired={booking.holdExpired} />
+                      </div>
                     </div>
                     <dl className="grid gap-3 text-sm sm:grid-cols-3">
                       <div className="sm:col-span-2">
@@ -60,6 +67,19 @@ export default async function BookingsPage() {
                         <dd className="font-semibold text-forest">{formatPaise(booking.total)}</dd>
                       </div>
                     </dl>
+                    {reviewable && (
+                      booking.review ? (
+                        <div className="space-y-2 rounded-2xl bg-sand p-4">
+                          <p className="text-sm font-semibold text-forest">Thanks for your review!</p>
+                          <StarRating rating={booking.review.rating} size={16} />
+                          {booking.review.body && (
+                            <p className="whitespace-pre-line break-words text-sm text-stone">{booking.review.body}</p>
+                          )}
+                        </div>
+                      ) : (
+                        <ReviewForm bookingId={booking.id} />
+                      )
+                    )}
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <p className="text-xs text-stone">Booked {formatDateTime(booking.createdAt)}</p>
                       {payable ? (

@@ -1,5 +1,6 @@
 import { Calendar, Clock, IndianRupee, Mountain } from 'lucide-react'
 import type { Trip } from '@/types/trip'
+import { tripAvailability } from '@/lib/bookings/departures'
 import { formatPrice } from '@/lib/utils'
 
 interface TripQuickFactsProps {
@@ -7,7 +8,7 @@ interface TripQuickFactsProps {
 }
 
 export default function TripQuickFacts({ trip }: TripQuickFactsProps) {
-  const nextDate = trip.dates[0]
+  const { state, nextDeparture } = tripAvailability(trip)
 
   const facts = [
     {
@@ -28,13 +29,15 @@ export default function TripQuickFacts({ trip }: TripQuickFactsProps) {
     {
       icon: Calendar,
       label: 'Next batch',
-      value: nextDate
-        ? new Date(nextDate.startDate).toLocaleDateString('en-IN', {
+      value: nextDeparture
+        ? new Date(nextDeparture.startDate).toLocaleDateString('en-IN', {
             day: 'numeric',
             month: 'short',
             year: 'numeric',
           })
-        : 'TBA',
+        : state === 'completed'
+          ? 'Completed'
+          : 'TBA',
     },
   ]
 

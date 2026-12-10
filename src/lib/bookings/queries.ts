@@ -8,6 +8,7 @@ import {
   MAX_TRAVELLERS_PER_BOOKING,
   formatDepartureLabel,
   holdExpiresAt,
+  isDepartureCompleted,
   seatsLeft,
 } from '@/lib/bookings/departures'
 import { computePricing, rupeesToPaise } from '@/lib/bookings/pricing'
@@ -137,6 +138,8 @@ interface BookingRow {
   reviewed_at: Date | string | null
   admin_note: string | null
   created_at: Date | string
+  review_rating: number | null
+  review_body: string | null
   travellers: { position: number; savedTravellerId: string | null; details: FormValues }[]
 }
 
@@ -156,6 +159,7 @@ async function selectBookings(filter: BookingFilter): Promise<Booking[]> {
       b.discount_amount::float8 AS discount_amount, b.gst_percent::float8 AS gst_percent, b.gst_amount::float8 AS gst_amount,
       b.total_amount::float8 AS total_amount, b.trip_answers, b.terms_accepted_at, b.transaction_id,
       b.payment_submitted_at, b.reviewed_at, b.admin_note, b.created_at,
+      rv.rating AS review_rating, rv.body AS review_body,
       COALESCE((
         SELECT json_agg(
           json_build_object('position', t.position, 'savedTravellerId', t.saved_traveller_id, 'details', t.details)
@@ -165,6 +169,7 @@ async function selectBookings(filter: BookingFilter): Promise<Booking[]> {
       ), '[]'::json) AS travellers
     FROM bookings b
     JOIN users u ON u.id = b.user_id
+    LEFT JOIN reviews rv ON rv.booking_id = b.id
     WHERE (${filter.id ?? null}::uuid IS NULL OR b.id = ${filter.id ?? null}::uuid)
       AND (${filter.userId ?? null}::uuid IS NULL OR b.user_id = ${filter.userId ?? null}::uuid)
       AND (${filter.tripSlug ?? null}::text IS NULL OR b.trip_slug = ${filter.tripSlug ?? null}::text)
@@ -188,6 +193,10 @@ async function selectBookings(filter: BookingFilter): Promise<Booking[]> {
       tripTitle: trip?.title ?? row.trip_slug,
       departureId: row.departure_id,
       departureLabel: departure ? formatDepartureLabel(departure) : row.departure_id,
+      departureEndDate: departure?.endDate ?? '',
+      departureCompleted: departure ? isDepartureCompleted(departure.endDate) : false,
+      review:
+        row.review_rating === null ? null : { rating: row.review_rating, body: row.review_body },
       travellersCount: row.travellers_count,
       status: row.status,
       unitPrice: row.unit_price,

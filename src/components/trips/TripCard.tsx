@@ -6,7 +6,9 @@ import { motion } from 'framer-motion'
 import type { Trip } from '@/types/trip'
 import Badge from '@/components/ui/Badge'
 import SafeImage from '@/components/ui/SafeImage'
-import { formatPrice } from '@/lib/utils'
+import AvailabilityBadge from '@/components/trips/AvailabilityBadge'
+import { tripAvailability } from '@/lib/bookings/departures'
+import { cn, formatPrice } from '@/lib/utils'
 
 const difficultyColor: Record<Trip['difficulty'], 'default' | 'sunset' | 'forest' | 'stone'> = {
   easy: 'default',
@@ -24,10 +26,13 @@ const typeLabel: Record<Trip['type'], string> = {
 
 interface TripCardProps {
   trip: Trip
+  /** Precomputed on the server so hydration can't disagree about "today". */
+  availability?: ReturnType<typeof tripAvailability>
 }
 
-export default function TripCard({ trip }: TripCardProps) {
-  const nextDate = trip.dates[0]
+export default function TripCard({ trip, availability }: TripCardProps) {
+  const { state, nextDeparture } = availability ?? tripAvailability(trip)
+  const completed = state === 'completed'
 
   return (
     <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.25 }} className="h-full">
@@ -39,11 +44,15 @@ export default function TripCard({ trip }: TripCardProps) {
               src={trip.heroImage}
               alt={trip.title}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-              className="transition-transform duration-500 group-hover:scale-105"
+              className={cn(
+                'transition-transform duration-500 group-hover:scale-105',
+                completed && 'grayscale brightness-90'
+              )}
             />
             <div className="absolute top-3 left-3 flex gap-2">
               <Badge variant="forest">{typeLabel[trip.type]}</Badge>
             </div>
+            <AvailabilityBadge state={state} className="absolute top-3 right-3" />
           </div>
 
           {/* Content */}
@@ -71,13 +80,13 @@ export default function TripCard({ trip }: TripCardProps) {
                 <Clock size={12} />
                 {trip.durationDays}D
               </span>
-              {nextDate && (
+              {(nextDeparture || completed) && (
                 <span className="flex items-center gap-1">
                   <Calendar size={12} />
-                  {new Date(nextDate.startDate).toLocaleDateString('en-IN', {
+                  {nextDeparture ? new Date(nextDeparture.startDate).toLocaleDateString('en-IN', {
                     day: 'numeric',
                     month: 'short',
-                  })}
+                  }) : 'Completed'}
                 </span>
               )}
               <span className="ml-auto font-semibold text-forest text-sm">
