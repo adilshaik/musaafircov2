@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { revalidateReviews } from '@/lib/cache-tags'
 import { auth } from '@/auth'
 import { isDepartureCompleted } from '@/lib/bookings/departures'
 import { sessionUserExists } from '@/lib/auth/require-user'
@@ -66,6 +67,7 @@ export async function submitReviewAction(input: unknown): Promise<ActionState> {
     return { error: GENERIC_ERROR }
   }
 
+  revalidateReviews()
   revalidatePath('/bookings', 'layout')
   revalidatePath('/')
   return { ok: true }

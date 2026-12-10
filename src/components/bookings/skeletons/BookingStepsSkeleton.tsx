@@ -1,7 +1,7 @@
 import Container from '@/components/layout/Container'
 import Skeleton from '@/components/ui/Skeleton'
 import TextSkeleton from '@/components/bookings/skeletons/TextSkeleton'
-import { BOOKING_STEP_LABELS } from '@/components/bookings/BookingSteps'
+import { BOOKING_STEP_LABELS } from '@/components/bookings/bookingStepLabels'
 
 // Loading twin of the BookingSteps band
 export default function BookingStepsSkeleton() {

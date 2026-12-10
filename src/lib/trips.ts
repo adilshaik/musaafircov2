@@ -1,4 +1,7 @@
 import 'server-only'
+import { cache } from 'react'
+import { unstable_cache } from 'next/cache'
+import { CACHE_TAGS } from '@/lib/cache-tags'
 import { sql } from '@/lib/db'
 import { requireAdmin } from '@/lib/auth/require-admin'
 import { BOOKING_HOLD_MINUTES } from '@/lib/bookings/departures'
@@ -117,19 +120,48 @@ async function selectTrips(opts: { includeDrafts: boolean; slug?: string; featur
   `) as TripRow[]
 }
 
-/** Published trips only. */
-export async function getAllTrips(): Promise<Trip[]> {
+const PUBLIC_TRIPS_TTL = 60
+const publicTags = [CACHE_TAGS.trips, CACHE_TAGS.seats]
+
+async function loadPublishedTrips(): Promise<Trip[]> {
   return (await selectTrips({ includeDrafts: false })).map(toTrip)
 }
 
-export async function getFeaturedTrips(): Promise<Trip[]> {
+async function loadFeaturedTrips(): Promise<Trip[]> {
   return (await selectTrips({ includeDrafts: false, featuredOnly: true })).map(toTrip)
 }
 
-/** Published trip by slug, or undefined for unknown and draft trips. */
-export async function getTripBySlug(slug: string): Promise<Trip | undefined> {
+async function loadTripBySlug(slug: string): Promise<Trip | null> {
   const rows = await selectTrips({ includeDrafts: false, slug })
-  return rows[0] ? toTrip(rows[0]) : undefined
+  return rows[0] ? toTrip(rows[0]) : null
+}
+
+const cachedAllTrips = unstable_cache(loadPublishedTrips, ['public-trips'], {
+  tags: publicTags,
+  revalidate: PUBLIC_TRIPS_TTL,
+})
+const cachedFeaturedTrips = unstable_cache(loadFeaturedTrips, ['public-trips-featured'], {
+  tags: publicTags,
+  revalidate: PUBLIC_TRIPS_TTL,
+})
+const cachedTripBySlug = unstable_cache(loadTripBySlug, ['public-trip'], {
+  tags: publicTags,
+  revalidate: PUBLIC_TRIPS_TTL,
+})
+
+/** Published trips only. Cached ~60s; slotsLeft can lag by that long (booking paths read live). */
+export const getAllTrips = cache((): Promise<Trip[]> => cachedAllTrips())
+
+export const getFeaturedTrips = cache((): Promise<Trip[]> => cachedFeaturedTrips())
+
+/** Published trip by slug, or undefined for unknown and draft trips. Cached ~60s. */
+export const getTripBySlug = cache(async (slug: string): Promise<Trip | undefined> => {
+  return (await cachedTripBySlug(slug)) ?? undefined
+})
+
+/** Live, uncached published trip with current seat counts. Use on booking paths. */
+export async function getTripBySlugLive(slug: string): Promise<Trip | undefined> {
+  return (await loadTripBySlug(slug)) ?? undefined
 }
 
 /**

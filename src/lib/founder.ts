@@ -1,4 +1,7 @@
 import 'server-only'
+import { cache } from 'react'
+import { unstable_cache } from 'next/cache'
+import { CACHE_TAGS } from '@/lib/cache-tags'
 import { sql } from '@/lib/db'
 import type { FounderProfile } from '@/types/founder'
 
@@ -29,8 +32,8 @@ export const DEFAULT_FOUNDER: FounderProfile = {
   updatedAt: new Date(0).toISOString(),
 }
 
-/** Public read. Query errors throw, a missing row returns the default draft. */
-export async function getFounderProfile(): Promise<FounderProfile> {
+/** Uncached read. Query errors throw, a missing row returns the default draft. */
+export async function loadFounderProfile(): Promise<FounderProfile> {
   const rows = (await sql`
     SELECT name, title, bio, likes, photo_url, gallery, updated_at FROM founder_profile WHERE id = 1
   `) as FounderRow[]
@@ -46,3 +49,11 @@ export async function getFounderProfile(): Promise<FounderProfile> {
     updatedAt: new Date(row.updated_at).toISOString(),
   }
 }
+
+const cachedFounderProfile = unstable_cache(loadFounderProfile, ['founder-profile'], {
+  tags: [CACHE_TAGS.founder],
+  revalidate: 3600,
+})
+
+/** Public read, cached up to an hour and expired when the founder profile is saved. */
+export const getFounderProfile = cache((): Promise<FounderProfile> => cachedFounderProfile())

@@ -1,10 +1,11 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { revalidateFounder } from '@/lib/cache-tags'
 import { sql } from '@/lib/db'
 import { requireAdmin } from '@/lib/auth/require-admin'
 import { toFieldErrors } from '@/lib/form-errors'
-import { getFounderProfile } from '@/lib/founder'
+import { loadFounderProfile } from '@/lib/founder'
 import { founderInputSchema } from '@/lib/admin/schemas/founder'
 import type { ActionState } from '@/types/booking'
 import type { FounderProfile } from '@/types/founder'
@@ -13,7 +14,7 @@ const GENERIC_ERROR = 'Something went wrong. Please try again.'
 
 export async function getFounderForAdmin(): Promise<FounderProfile> {
   await requireAdmin()
-  return getFounderProfile()
+  return loadFounderProfile()
 }
 
 export async function updateFounderAction(input: unknown): Promise<ActionState> {
@@ -49,6 +50,7 @@ export async function updateFounderAction(input: unknown): Promise<ActionState> 
     console.error('[admin] update founder profile failed:', error)
     return { error: GENERIC_ERROR }
   }
+  revalidateFounder()
   revalidatePath('/about')
   revalidatePath('/admin/about')
   return { ok: true }

@@ -1,4 +1,7 @@
 import 'server-only'
+import { cache } from 'react'
+import { unstable_cache } from 'next/cache'
+import { CACHE_TAGS } from '@/lib/cache-tags'
 import { sql } from '@/lib/db'
 import type { SiteStat } from '@/types/stats'
 
@@ -34,8 +37,7 @@ export function buildSiteStats(row: {
   return all.filter((stat) => stat.value > 0).slice(0, 4)
 }
 
-/** Real site metrics from the database (published trips, India date). Throws on DB errors. */
-export async function getSiteStats(): Promise<SiteStat[]> {
+async function loadSiteStats(): Promise<SiteStat[]> {
   const rows = (await sql`
     WITH today AS (
       SELECT (now() AT TIME ZONE 'Asia/Kolkata')::date AS d
@@ -69,3 +71,11 @@ export async function getSiteStats(): Promise<SiteStat[]> {
     rating: row.rating,
   })
 }
+
+const cachedSiteStats = unstable_cache(loadSiteStats, ['site-stats'], {
+  tags: [CACHE_TAGS.trips, CACHE_TAGS.seats, CACHE_TAGS.reviews],
+  revalidate: 300,
+})
+
+/** Real site metrics (published trips, India date), cached ~5 min. Throws on DB errors. */
+export const getSiteStats = cache((): Promise<SiteStat[]> => cachedSiteStats())

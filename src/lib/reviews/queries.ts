@@ -1,4 +1,7 @@
 import 'server-only'
+import { cache } from 'react'
+import { unstable_cache } from 'next/cache'
+import { CACHE_TAGS } from '@/lib/cache-tags'
 import { sql } from '@/lib/db'
 import { toIso } from '@/lib/db-values'
 import type { TripReviewStats } from '@/types/review'
@@ -42,7 +45,7 @@ function toTestimonial(row: TestimonialRow): Testimonial {
 }
 
 /** Random reviews of still-confirmed bookings rated 4+ that include written feedback. */
-export async function getRandomTestimonials(limit = 10): Promise<Testimonial[]> {
+async function loadRandomTestimonials(limit: number): Promise<Testimonial[]> {
   const count = Math.min(Math.max(Math.trunc(limit), 1), 50)
   const rows = (await sql`
     SELECT r.id, u.name AS user_name, r.body, r.rating, r.trip_slug,
@@ -78,10 +81,7 @@ export interface StoriesPage {
 }
 
 /** Paginated 4-5 star written reviews of confirmed bookings, newest first, each with a random trip photo. */
-export async function listStories({
-  page = 1,
-  pageSize = 12,
-}: { page?: number; pageSize?: number } = {}): Promise<StoriesPage> {
+async function loadStories(page: number, pageSize: number): Promise<StoriesPage> {
   const size = Math.min(Math.max(Math.trunc(pageSize) || 12, 1), 50)
   const countRows = (await sql`
     SELECT count(*)::int AS total
@@ -122,7 +122,7 @@ export async function listStories({
 }
 
 /** Honest summary over ALL reviews of confirmed bookings (any rating, with or without text). */
-export async function getStorySummary(): Promise<{ average: number | null; count: number }> {
+async function loadStorySummary(): Promise<{ average: number | null; count: number }> {
   const rows = (await sql`
     SELECT avg(r.rating)::float8 AS average, count(*)::int AS count
     FROM reviews r
@@ -132,6 +132,26 @@ export async function getStorySummary(): Promise<{ average: number | null; count
   const row = rows[0]
   return { average: row && row.count > 0 ? row.average : null, count: row?.count ?? 0 }
 }
+
+const reviewCache = { tags: [CACHE_TAGS.reviews], revalidate: 300 }
+const cachedRandom = unstable_cache(loadRandomTestimonials, ['random-testimonials'], reviewCache)
+const cachedStories = unstable_cache(loadStories, ['stories'], reviewCache)
+const cachedSummary = unstable_cache(loadStorySummary, ['story-summary'], reviewCache)
+
+/** Cached ~5 min, so the random picks change only every few minutes. */
+export const getRandomTestimonials = cache(
+  (limit = 10): Promise<Testimonial[]> => cachedRandom(limit),
+)
+
+/** Cached ~5 min per (page, pageSize). */
+export const listStories = cache(
+  ({ page = 1, pageSize = 12 }: { page?: number; pageSize?: number } = {}): Promise<StoriesPage> =>
+    cachedStories(page, pageSize),
+)
+
+export const getStorySummary = cache(
+  (): Promise<{ average: number | null; count: number }> => cachedSummary(),
+)
 
 export async function getTripReviewStats(slug: string): Promise<TripReviewStats> {
   const rows = (await sql`

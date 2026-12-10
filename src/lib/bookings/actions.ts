@@ -2,6 +2,7 @@
 
 import { randomUUID } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
+import { revalidateSeats } from '@/lib/cache-tags'
 import { redirect } from 'next/navigation'
 import { auth } from '@/auth'
 import { getTripBookingConfig } from '@/lib/bookings/config'
@@ -198,6 +199,7 @@ export async function createBookingAction(input: unknown): Promise<ActionState> 
   }
   if (result.status === 'failed') return { error: GENERIC_ERROR }
 
+  revalidateSeats()
   revalidatePath('/bookings', 'layout')
   revalidatePath('/account', 'layout')
   redirect(`/bookings/${result.id}/checkout`)
@@ -352,6 +354,7 @@ export async function submitPaymentAction(
     return { error: GENERIC_ERROR }
   }
 
+  revalidateSeats()
   revalidatePath('/bookings', 'layout')
   revalidatePath('/admin', 'layout')
 

@@ -14,7 +14,7 @@ import {
 import { computePricing, rupeesToPaise } from '@/lib/bookings/pricing'
 import { bookingIdSchema } from '@/lib/bookings/schemas'
 import type { FormValues } from '@/lib/forms/types'
-import { getAllTripsUnfiltered, getTripBySlug } from '@/lib/trips'
+import { getAllTripsUnfiltered, getTripBySlugLive } from '@/lib/trips'
 import type {
   AdminDepartureSummary,
   AdminTripSummary,
@@ -41,17 +41,12 @@ export async function getBookableDeparture(
   tripSlug: string,
   departureId: string,
 ): Promise<{ trip: Trip; departure: TripDate } | null> {
-  const trip = await getTripBySlug(tripSlug)
+  const trip = await getTripBySlugLive(tripSlug)
   const departure = trip?.dates.find((date) => date.id === departureId)
   return trip && departure ? { trip, departure } : null
 }
 
-export async function getDepartureAvailability(
-  tripSlug: string,
-  departureId: string,
-): Promise<DepartureAvailability | null> {
-  const found = await getBookableDeparture(tripSlug, departureId)
-  if (!found) return null
+async function loadSeatsTaken(tripSlug: string, departureId: string): Promise<number> {
   const rows = (await sql`
     SELECT COALESCE(SUM(travellers_count), 0)::int AS taken
     FROM bookings
@@ -62,15 +57,34 @@ export async function getDepartureAvailability(
         OR (status = 'pending_payment' AND created_at > now() - make_interval(mins => ${BOOKING_HOLD_MINUTES}::int))
       )
   `) as { taken: number }[]
-  const seatsTaken = rows[0]?.taken ?? 0
+  return rows[0]?.taken ?? 0
+}
+
+function toAvailability(
+  departureId: string,
+  departure: TripDate,
+  seatsTaken: number,
+): DepartureAvailability {
   return {
     departureId,
-    label: formatDepartureLabel(found.departure),
-    startDate: found.departure.startDate,
-    slotsTotal: found.departure.slotsTotal,
+    label: formatDepartureLabel(departure),
+    startDate: departure.startDate,
+    slotsTotal: departure.slotsTotal,
     seatsTaken,
-    seatsLeft: seatsLeft(found.departure.slotsTotal, seatsTaken),
+    seatsLeft: seatsLeft(departure.slotsTotal, seatsTaken),
   }
+}
+
+/** Live (uncached) seat count for one departure. The two reads run in parallel. */
+export async function getDepartureAvailability(
+  tripSlug: string,
+  departureId: string,
+): Promise<DepartureAvailability | null> {
+  const [found, seatsTaken] = await Promise.all([
+    getBookableDeparture(tripSlug, departureId),
+    loadSeatsTaken(tripSlug, departureId),
+  ])
+  return found ? toAvailability(departureId, found.departure, seatsTaken) : null
 }
 
 /**
@@ -89,15 +103,15 @@ export async function getBookingQuote(
   ) {
     return null
   }
-  const found = await getBookableDeparture(tripSlug, departureId)
-  if (!found) return null
-  const [config, tiers, availability] = await Promise.all([
+  const [found, config, tiers, seatsTaken] = await Promise.all([
+    getBookableDeparture(tripSlug, departureId),
     getTripBookingConfig(tripSlug),
     getGroupDiscounts(tripSlug),
-    getDepartureAvailability(tripSlug, departureId),
+    loadSeatsTaken(tripSlug, departureId),
   ])
-  if (!availability) return null
+  if (!found) return null
   const { trip, departure } = found
+  const availability = toAvailability(departureId, departure, seatsTaken)
   return {
     ...computePricing({
       unitPrice: rupeesToPaise(departure.priceOverride ?? trip.basePrice),

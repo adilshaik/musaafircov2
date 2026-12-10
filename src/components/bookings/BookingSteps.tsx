@@ -3,10 +3,9 @@
 import { m } from 'framer-motion'
 import { Check } from 'lucide-react'
 import Container from '@/components/layout/Container'
+import { BOOKING_STEP_LABELS } from '@/components/bookings/bookingStepLabels'
 import { EASE_OUT_EXPO } from '@/components/motion/revealVariants'
 import { cn } from '@/lib/utils'
-
-export const BOOKING_STEP_LABELS = ['Choose batch', 'Travellers', 'Payment'] as const
 
 interface BookingStepsProps {
   /** Zero-based index of the active step; the label count means every step is done. */
