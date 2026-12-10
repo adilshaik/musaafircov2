@@ -1,9 +1,12 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { AnimatePresence, m } from 'framer-motion'
+import { Pencil, Plus, Trash2, UsersRound } from 'lucide-react'
 import Alert from '@/components/ui/Alert'
 import Button from '@/components/ui/Button'
+import SeatMeter from '@/components/bookings/SeatMeter'
+import TravellerAvatar from '@/components/travellers/TravellerAvatar'
 import TravellerFormModal from '@/components/travellers/TravellerFormModal'
 import { travellerSummary } from '@/components/travellers/travellerSummary'
 import { toFormState, type FieldErrors } from '@/components/forms/formValues'
@@ -20,6 +23,9 @@ interface SavedTravellersManagerProps {
   fields: FieldDef[]
   limit: number
 }
+
+const CARD_SPRING = { type: 'spring', stiffness: 380, damping: 32 } as const
+const CARD_HIDDEN = { opacity: 0, scale: 0.94 }
 
 type Editing = { mode: 'add' } | { mode: 'edit'; traveller: SavedTraveller }
 
@@ -68,92 +74,129 @@ export default function SavedTravellersManager({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="text-sm text-stone" aria-live="polite">
-          {travellers.length} of {limit} saved
-        </p>
-        <Button
-          type="button"
-          size="sm"
-          disabled={atLimit}
-          onClick={() => openEditor({ mode: 'add' })}
-        >
-          <Plus size={16} aria-hidden="true" />
-          Add traveller
-        </Button>
+      <div className="space-y-4 rounded-3xl bg-white p-5 shadow-soft">
+        <div className="flex items-center justify-between gap-4">
+          <p className="space-y-0.5" aria-live="polite">
+            <span className="block font-accent text-3xl leading-none text-forest">
+              {travellers.length}
+              <span className="text-stone"> / {limit}</span>
+            </span>
+            <span className="block text-sm text-stone">travellers saved</span>
+          </p>
+          <Button
+            type="button"
+            disabled={atLimit}
+            leadingIcon={<Plus size={18} aria-hidden="true" />}
+            onClick={() => openEditor({ mode: 'add' })}
+          >
+            Add traveller
+          </Button>
+        </div>
+        <SeatMeter filled={travellers.length / limit} low={atLimit} />
       </div>
 
-      {atLimit && <Alert variant="info">You have reached the limit of {limit} saved travellers. Delete one to add another.</Alert>}
-      {!editing && error && <Alert>{error}</Alert>}
+      {atLimit && (
+        <Alert variant="info" className="animate-fade-in-up">
+          You have reached the limit of {limit} saved travellers. Delete one to add another.
+        </Alert>
+      )}
+      {!editing && error && <Alert className="animate-fade-in-up">{error}</Alert>}
 
       {travellers.length === 0 ? (
-        <div className="rounded-3xl bg-white p-8 text-center">
+        <div className="rounded-3xl bg-white p-8 text-center shadow-soft">
+          <span
+            aria-hidden="true"
+            className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-sunset/10 text-sunset-dark"
+          >
+            <UsersRound size={30} />
+          </span>
           <h2 className="font-display text-xl font-bold text-forest">No saved travellers yet</h2>
-          <p className="mt-2 text-sm text-stone">
+          <p className="mx-auto mt-2 max-w-sm text-base text-stone sm:text-sm">
             Save the people you travel with once, then pick them in a click when you book.
           </p>
+          <Button
+            type="button"
+            size="lg"
+            className="mt-6"
+            leadingIcon={<Plus size={18} aria-hidden="true" />}
+            onClick={() => openEditor({ mode: 'add' })}
+          >
+            Add your first traveller
+          </Button>
         </div>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2">
-          {travellers.map((traveller) => {
-            const summary = travellerSummary(fields, traveller.details)
-            const confirming = confirmDeleteId === traveller.id
-            return (
-              <li
-                key={traveller.id}
-                className="flex flex-col justify-between gap-4 rounded-3xl bg-white p-5 shadow-[0_8px_30px_rgba(26,36,33,0.08)]"
-              >
-                <div className="min-w-0">
-                  <p className="truncate font-semibold text-forest">{traveller.label}</p>
-                  {summary && <p className="text-sm text-stone">{summary}</p>}
-                </div>
-                {confirming ? (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold text-forest">Are you sure?</span>
-                    <Button
-                      type="button"
-                      size="sm"
-                      disabled={pending}
-                      onClick={() => remove(traveller.id)}
-                    >
-                      Yes, delete
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => setConfirmDeleteId(null)}
-                    >
-                      Cancel
-                    </Button>
+          <AnimatePresence initial={false}>
+            {travellers.map((traveller) => {
+              const summary = travellerSummary(fields, traveller.details)
+              const confirming = confirmDeleteId === traveller.id
+              return (
+                <m.li
+                  key={traveller.id}
+                  layout
+                  initial={CARD_HIDDEN}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={CARD_HIDDEN}
+                  transition={CARD_SPRING}
+                  className="flex flex-col justify-between gap-4 rounded-3xl bg-white p-5 shadow-soft"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <TravellerAvatar name={traveller.label} />
+                    <div className="min-w-0">
+                      <p className="truncate text-base font-semibold text-forest">{traveller.label}</p>
+                      {summary && <p className="text-sm text-stone">{summary}</p>}
+                    </div>
                   </div>
-                ) : (
-                  <div className="flex gap-2">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      aria-label={`Edit ${traveller.label}`}
-                      onClick={() => openEditor({ mode: 'edit', traveller })}
-                    >
-                      <Pencil size={14} aria-hidden="true" />
-                      Edit
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      aria-label={`Delete ${traveller.label}`}
-                      onClick={() => setConfirmDeleteId(traveller.id)}
-                    >
-                      <Trash2 size={14} aria-hidden="true" />
-                      Delete
-                    </Button>
-                  </div>
-                )}
-              </li>
-            )
-          })}
+                  {confirming ? (
+                    <div className="animate-fade-in-up space-y-3 rounded-2xl bg-red-50 p-3">
+                      <p className="text-sm font-semibold text-red-800">Delete this traveller?</p>
+                      <div className="grid grid-cols-2 gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          loading={pending}
+                          onClick={() => remove(traveller.id)}
+                        >
+                          Yes, delete
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setConfirmDeleteId(null)}
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        aria-label={`Edit ${traveller.label}`}
+                        leadingIcon={<Pencil size={14} aria-hidden="true" />}
+                        onClick={() => openEditor({ mode: 'edit', traveller })}
+                      >
+                        Edit
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        aria-label={`Delete ${traveller.label}`}
+                        leadingIcon={<Trash2 size={14} aria-hidden="true" />}
+                        onClick={() => setConfirmDeleteId(traveller.id)}
+                      >
+                        Delete
+                      </Button>
+                    </div>
+                  )}
+                </m.li>
+              )
+            })}
+          </AnimatePresence>
         </ul>
       )}
 

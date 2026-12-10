@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { revalidateSeats } from '@/lib/cache-tags'
 import { z } from 'zod'
 import { sql } from '@/lib/db'
 import { sendBookingConfirmedEmail } from '@/lib/email/booking-emails'
@@ -34,6 +35,7 @@ const tiersSchema = z
   )
 
 function refreshAdmin() {
+  revalidateSeats()
   revalidatePath('/admin', 'layout')
   revalidatePath('/bookings', 'layout')
 }

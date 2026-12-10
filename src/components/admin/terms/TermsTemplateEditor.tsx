@@ -5,6 +5,8 @@ import { useState, useTransition } from 'react'
 import Alert from '@/components/ui/Alert'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
+import SectionCard from '@/components/admin/SectionCard'
+import StickyActionBar from '@/components/admin/StickyActionBar'
 import TermsClausesEditor from '@/components/admin/TermsClausesEditor'
 import useUnsavedWarning from '@/components/admin/useUnsavedWarning'
 import { errorOf, fieldErrorsFromZod, type FieldErrors } from '@/components/admin/fieldErrors'
@@ -60,7 +62,7 @@ export default function TermsTemplateEditor({ template }: TermsTemplateEditorPro
   return (
     <form onSubmit={save} noValidate className="space-y-6">
       {formError && <Alert>{formError}</Alert>}
-      <div className="space-y-6 rounded-3xl bg-white p-5 shadow-[0_8px_30px_rgba(26,36,33,0.08)] sm:p-6">
+      <SectionCard className="space-y-6">
         <Input
           label="Template name"
           id="name"
@@ -70,20 +72,29 @@ export default function TermsTemplateEditor({ template }: TermsTemplateEditorPro
           error={errorOf(errors, 'name')}
         />
         <TermsClausesEditor name="clauses" clauses={clauses} onChange={setClauses} errors={errors} />
-      </div>
+      </SectionCard>
       {template && (
         <p className="text-sm text-stone">
           Trips already using this template keep their own copy of the clauses, so saving here does not change them.
         </p>
       )}
-      <div className="flex flex-wrap justify-end gap-3">
-        <Button href={LIST_PATH} variant="ghost" size="md">
-          Cancel
+      <StickyActionBar
+        dirty={dirty}
+        pending={pending}
+        cancel={
+          <Button
+            href={LIST_PATH}
+            variant="ghost"
+            size="sm"
+          >
+            Cancel
+          </Button>
+        }
+      >
+        <Button type="submit" size="sm" loading={pending}>
+          {template ? 'Save changes' : 'Create template'}
         </Button>
-        <Button type="submit" size="md" disabled={pending} aria-busy={pending}>
-          {pending ? 'Saving…' : template ? 'Save changes' : 'Create template'}
-        </Button>
-      </div>
+      </StickyActionBar>
     </form>
   )
 }

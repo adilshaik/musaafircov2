@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react'
 import BookingReviewActions from '@/components/admin/BookingReviewActions'
 import BookingStatusBadge from '@/components/bookings/BookingStatusBadge'
 import PriceBreakdown from '@/components/bookings/PriceBreakdown'
@@ -25,25 +26,27 @@ export default function AdminBookingCard({ booking, config }: AdminBookingCardPr
   ]
 
   return (
-    <details className="group rounded-3xl bg-white shadow-[0_8px_30px_rgba(26,36,33,0.08)]">
-      <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 rounded-3xl p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset [&::-webkit-details-marker]:hidden">
+    <details className="group rounded-3xl bg-white shadow-soft">
+      <summary className="flex min-h-14 cursor-pointer list-none flex-wrap items-center justify-between gap-3 rounded-3xl p-5 transition-colors active:bg-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset [&::-webkit-details-marker]:hidden">
         <span className="min-w-0">
           <span className="block truncate font-semibold text-forest">{booking.user.name || booking.user.email}</span>
-          <span className="block text-xs text-stone">
+          <span className="block text-sm text-stone">
             {booking.departureLabel} · {booking.travellersCount}{' '}
             {booking.travellersCount === 1 ? 'traveller' : 'travellers'} · {formatPaise(booking.total)}
           </span>
         </span>
         <span className="flex items-center gap-3">
           <BookingStatusBadge status={booking.status} holdExpired={booking.holdExpired} />
-          <span aria-hidden="true" className="text-stone transition-transform group-open:rotate-180">
-            ▾
-          </span>
+          <ChevronDown
+            size={20}
+            aria-hidden="true"
+            className="text-stone transition-transform duration-200 group-open:rotate-180"
+          />
           <span className="sr-only">Show details</span>
         </span>
       </summary>
 
-      <div className="space-y-6 border-t border-stone/10 p-5">
+      <div className="animate-fade-in-up space-y-6 border-t border-stone/10 p-5">
         <section aria-label="Customer">
           <h3 className="mb-2 text-sm font-semibold text-forest">Booked by</h3>
           <p className="text-sm text-stone">

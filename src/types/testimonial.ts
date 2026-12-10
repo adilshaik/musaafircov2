@@ -7,4 +7,6 @@ export interface Testimonial {
   date: string
   rating: 1 | 2 | 3 | 4 | 5
   featured?: boolean
+  photo?: string
+  tripSlug?: string
 }

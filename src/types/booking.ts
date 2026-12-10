@@ -1,4 +1,5 @@
 import type { FormValues } from '@/lib/forms/types'
+import type { BookingReview } from '@/types/review'
 
 export const BOOKING_STATUSES = [
   'pending_payment',
@@ -62,6 +63,12 @@ export interface Booking extends PricingBreakdown {
   tripTitle: string
   departureId: string
   departureLabel: string
+  /** YYYY-MM-DD. Empty string if the departure no longer exists. */
+  departureEndDate: string
+  /** True once departureEndDate is before today in India (Asia/Kolkata). */
+  departureCompleted: boolean
+  /** The traveller's review of this booking, or null. */
+  review: BookingReview | null
   travellersCount: number
   status: BookingStatus
   tripAnswers: FormValues

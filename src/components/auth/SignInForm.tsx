@@ -3,7 +3,8 @@
 import { useActionState, useState } from 'react'
 import Input from '@/components/ui/Input'
 import Alert from '@/components/ui/Alert'
-import SubmitButton from '@/components/ui/SubmitButton'
+import AuthSubmitButton from '@/components/auth/AuthSubmitButton'
+import PasswordField from '@/components/auth/PasswordField'
 import { credentialsSignInAction, type AuthFormState } from '@/lib/auth/actions'
 
 interface SignInFormProps {
@@ -17,27 +18,29 @@ export default function SignInForm({ callbackUrl }: SignInFormProps) {
   const [email, setEmail] = useState('')
 
   return (
-    <form action={formAction} className="space-y-4" noValidate>
+    <form action={formAction} className="space-y-5" noValidate>
       <input type="hidden" name="callbackUrl" value={callbackUrl} />
-      {state.error && <Alert>{state.error}</Alert>}
+      {state.error && <Alert className="animate-fade-in-up">{state.error}</Alert>}
       <Input
         label="Email"
         name="email"
         type="email"
+        inputMode="email"
         autoComplete="email"
+        autoCapitalize="none"
+        spellCheck={false}
         placeholder="priya@email.com"
         value={email}
         onChange={(event) => setEmail(event.target.value)}
         required
       />
-      <Input
+      <PasswordField
         label="Password"
         name="password"
-        type="password"
         autoComplete="current-password"
         required
       />
-      <SubmitButton pendingLabel="Signing in...">Sign in</SubmitButton>
+      <AuthSubmitButton pendingLabel="Signing in…">Sign in</AuthSubmitButton>
     </form>
   )
 }

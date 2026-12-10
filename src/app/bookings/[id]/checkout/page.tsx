@@ -2,12 +2,16 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Container from '@/components/layout/Container'
 import PageHeader from '@/components/layout/PageHeader'
+import BookingSteps from '@/components/bookings/BookingSteps'
+import { BOOKING_STEP_LABELS } from '@/components/bookings/bookingStepLabels'
 import OrderSummary from '@/components/bookings/OrderSummary'
 import PaymentCard from '@/components/bookings/PaymentCard'
 import PaymentStatus from '@/components/bookings/PaymentStatus'
 import { PAYMENT_DETAILS, PAYMENT_QR_PLACEHOLDER_SRC } from '@/data/payment'
 import { requireUser } from '@/lib/auth/require-user'
 import { getBookingForUser } from '@/lib/bookings/queries'
+
+const PAYMENT_STEP = 2
 
 interface CheckoutPageProps {
   params: Promise<{ id: string }>
@@ -29,10 +33,10 @@ export default async function CheckoutPage({ params }: CheckoutPageProps) {
   return (
     <>
       <PageHeader label="Checkout" title={awaitingPayment ? 'Complete your payment' : 'Your booking'} />
-      <div className="bg-sand py-10 md:py-16">
+      <BookingSteps current={awaitingPayment ? PAYMENT_STEP : BOOKING_STEP_LABELS.length} />
+      <div className="bg-sand pt-6 pb-10 md:pt-10 md:pb-16">
         <Container>
-          <div className="grid items-start gap-8 lg:grid-cols-2">
-            <OrderSummary booking={booking} />
+          <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-8">
             {awaitingPayment && booking.holdExpiresAt ? (
               <PaymentCard
                 bookingId={booking.id}
@@ -51,6 +55,9 @@ export default async function CheckoutPage({ params }: CheckoutPageProps) {
                 transactionId={booking.transactionId}
               />
             )}
+            <div className="lg:order-first">
+              <OrderSummary booking={booking} />
+            </div>
           </div>
         </Container>
       </div>

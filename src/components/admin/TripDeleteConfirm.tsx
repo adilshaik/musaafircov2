@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import Alert from '@/components/ui/Alert'
-import Button from '@/components/ui/Button'
+import ConfirmActions from '@/components/admin/ConfirmActions'
 import { deleteTripAction } from '@/lib/admin/trip-actions'
 import type { AdminTrip } from '@/types/trip'
 
@@ -37,14 +37,7 @@ export default function TripDeleteConfirm({ trip, onDone }: TripDeleteConfirmPro
         <span className="font-semibold text-forest">{trip.title}</span> and its departures will be deleted. A trip
         with bookings cannot be deleted. This cannot be undone.
       </p>
-      <div className="flex flex-wrap justify-end gap-3 pt-2">
-        <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={onDone}>
-          Cancel
-        </Button>
-        <Button type="button" size="sm" disabled={pending} aria-busy={pending} onClick={confirm}>
-          {pending ? 'Deleting…' : 'Delete trip'}
-        </Button>
-      </div>
+      <ConfirmActions confirmLabel={pending ? 'Deleting…' : 'Delete trip'} pending={pending} onConfirm={confirm} onCancel={onDone} />
     </div>
   )
 }

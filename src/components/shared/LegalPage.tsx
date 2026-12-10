@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import Container from '@/components/layout/Container'
-import RevealOnScroll from '@/components/shared/RevealOnScroll'
+import Reveal from '@/components/motion/Reveal'
+import SplitText from '@/components/motion/SplitText'
 
 export interface LegalSection {
   heading: string
@@ -24,39 +25,46 @@ export default function LegalPage({
 }: LegalPageProps) {
   return (
     <>
-      {/* Header */}
-      <div className="bg-forest pt-28 pb-16">
-        <Container narrow>
-          <RevealOnScroll>
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-sunset mb-4">
+      <div className="relative overflow-hidden bg-forest pt-32 pb-12 md:pt-40 md:pb-20">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-72 animate-float rounded-full bg-sunset/15 blur-3xl md:size-[26rem]" />
+        <Container narrow className="relative">
+          <Reveal variant="fade">
+            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-sunset">
               {eyebrow}
             </p>
-            <h1 className="font-display text-4xl md:text-5xl font-bold text-sand leading-tight mb-5">
-              {title}
-            </h1>
-            <p className="text-sand/70 leading-relaxed text-lg">{intro}</p>
-            <p className="mt-6 text-xs uppercase tracking-widest text-sand/40">
+          </Reveal>
+          <SplitText
+            as="h1"
+            text={title}
+            immediate
+            className="mb-5 font-display text-fluid-h1 font-bold text-sand"
+          />
+          <Reveal delay={0.2}>
+            <p className="text-fluid-lead text-sand/75">{intro}</p>
+            <p className="mt-6 text-xs uppercase tracking-widest text-sand/60">
               Last updated: {updated}
             </p>
-          </RevealOnScroll>
+          </Reveal>
         </Container>
       </div>
 
-      {/* Body */}
-      <div className="bg-sand py-16 md:py-24">
+      <div className="bg-sand py-12 md:py-20">
         <Container narrow>
-          <div className="space-y-10">
+          <div className="space-y-10 md:space-y-14">
             {sections.map((section, i) => (
-              <RevealOnScroll key={section.heading} delay={Math.min(i, 3) * 0.05}>
+              <Reveal key={section.heading} delay={Math.min(i, 3) * 0.05}>
                 <section>
-                  <h2 className="font-display text-2xl font-bold text-forest mb-4">
+                  <h2 className="mb-4 flex items-baseline gap-3 font-display text-fluid-h3 font-bold text-forest">
+                    <span aria-hidden="true" className="font-accent text-lg tracking-wider text-sunset-dark">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
                     {section.heading}
                   </h2>
-                  <div className="space-y-4 text-stone leading-relaxed [&_a]:text-sunset [&_a]:font-semibold [&_a:hover]:underline [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2 [&_strong]:text-forest">
+                  <div className="space-y-4 text-base leading-7 text-forest/80 sm:text-[1.0625rem] sm:leading-8 [&_a]:font-semibold [&_a]:text-sunset-dark [&_a]:underline [&_a]:underline-offset-4 [&_strong]:text-forest [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
                     {section.body}
                   </div>
                 </section>
-              </RevealOnScroll>
+              </Reveal>
             ))}
           </div>
         </Container>

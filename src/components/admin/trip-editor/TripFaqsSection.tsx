@@ -49,12 +49,18 @@ export default function TripFaqsSection({ draft, onChange, errors }: DraftSectio
       </ul>
       {faqs.length === 0 && <p className="text-sm text-stone">No questions yet.</p>}
       {listError && (
-        <p role="alert" className="text-xs text-red-600">
+        <p role="alert" className="text-sm text-red-700">
           {listError}
         </p>
       )}
-      <Button type="button" variant="outline" size="sm" onClick={() => setFaqs([...faqs, { q: '', a: '' }])}>
-        <Plus size={14} aria-hidden="true" />
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="max-sm:w-full"
+        leadingIcon={<Plus size={16} aria-hidden="true" />}
+        onClick={() => setFaqs([...faqs, { q: '', a: '' }])}
+      >
         Add question
       </Button>
     </EditorSection>

@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { revalidateSeats } from '@/lib/cache-tags'
 import { z } from 'zod'
 import { sql } from '@/lib/db'
 import { requireAdmin } from '@/lib/auth/require-admin'
@@ -113,6 +114,7 @@ export async function deleteUserAction(userId: string): Promise<ActionState> {
     console.error('[admin] delete user failed:', error)
     return { error: GENERIC_ERROR }
   }
+  revalidateSeats()
   revalidatePath('/admin', 'layout')
   return { ok: true }
 }

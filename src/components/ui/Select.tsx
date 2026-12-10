@@ -1,40 +1,47 @@
+import { SelectHTMLAttributes, forwardRef, useId } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { SelectHTMLAttributes, forwardRef } from 'react'
+import FieldMessage from '@/components/ui/FieldMessage'
+import { fieldClasses, labelClasses } from '@/components/ui/fieldStyles'
 
 interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label?: string
   error?: string
+  hint?: string
 }
 
 const Select = forwardRef<HTMLSelectElement, SelectProps>(
-  ({ label, error, className, id, children, ...props }, ref) => {
-    const selectId = id ?? label?.toLowerCase().replace(/\s+/g, '-')
+  ({ label, error, hint, className, id, children, ...props }, ref) => {
+    const autoId = useId()
+    const selectId = id ?? label?.toLowerCase().replace(/\s+/g, '-') ?? autoId
     return (
       <div className="flex flex-col gap-1.5">
         {label && (
-          <label htmlFor={selectId} className="text-sm font-semibold text-forest">
+          <label htmlFor={selectId} className={labelClasses}>
             {label}
           </label>
         )}
-        <select
-          ref={ref}
-          id={selectId}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${selectId}-error` : undefined}
-          className={cn(
-            'w-full rounded-2xl border border-stone/30 bg-white px-4 py-3 text-forest focus:outline-none focus:ring-2 focus:ring-sunset focus:border-transparent transition-all',
-            error && 'border-red-400 focus:ring-red-400',
-            className
-          )}
-          {...props}
-        >
-          {children}
-        </select>
-        {error && (
-          <p id={`${selectId}-error`} role="alert" className="text-xs text-red-600">
-            {error}
-          </p>
-        )}
+        <div className="relative">
+          <select
+            ref={ref}
+            id={selectId}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `${selectId}-error` : hint ? `${selectId}-hint` : undefined}
+            className={fieldClasses(
+              error,
+              cn('min-h-12 cursor-pointer appearance-none py-3 pr-11', className)
+            )}
+            {...props}
+          >
+            {children}
+          </select>
+          <ChevronDown
+            size={18}
+            aria-hidden="true"
+            className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-stone"
+          />
+        </div>
+        <FieldMessage id={selectId} error={error} hint={hint} />
       </div>
     )
   }

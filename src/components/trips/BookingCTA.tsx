@@ -1,75 +1,44 @@
-import { MessageCircle } from 'lucide-react'
 import type { Trip } from '@/types/trip'
-import Button from '@/components/ui/Button'
-import { formatDate, formatPrice } from '@/lib/utils'
+import BookingAction, { type BookingActionState } from '@/components/trips/BookingAction'
+import DepartureList from '@/components/trips/DepartureList'
+import MobileBookingDock from '@/components/trips/MobileBookingDock'
+import WhatsAppLink from '@/components/trips/WhatsAppLink'
+import { isBookable, type tripAvailability } from '@/lib/bookings/departures'
+import { formatPrice } from '@/lib/utils'
 
 interface BookingCTAProps {
   trip: Trip
+  availability: ReturnType<typeof tripAvailability>
 }
 
-export default function BookingCTA({ trip }: BookingCTAProps) {
-  const nextDate = trip.dates[0]
-  const bookHref = `/trips/${trip.slug}/book`
+export default function BookingCTA({ trip, availability }: BookingCTAProps) {
+  const { state } = availability
+  const bookableCount = trip.dates.filter((date) => isBookable(date)).length
+  const closedState: BookingActionState | null =
+    state !== 'open' ? state : bookableCount === 0 ? 'soon' : null
 
   return (
     <>
-      {/* Desktop sticky sidebar card */}
-      <div className="hidden lg:block sticky top-24">
-        <div className="bg-white rounded-3xl shadow-[0_20px_60px_rgba(26,36,33,0.12)] p-6 space-y-5">
+      <div className="sticky top-24 hidden lg:block">
+        <div className="space-y-5 rounded-3xl bg-white p-6 shadow-lift ring-1 ring-forest/5">
           <div>
-            <p className="text-xs text-stone uppercase tracking-wider">Starting from</p>
-            <p className="font-accent text-4xl text-forest mt-1">
+            <p className="text-xs font-semibold uppercase tracking-wider text-stone">Starting from</p>
+            <p className="mt-1 font-accent text-5xl text-forest">
               {formatPrice(trip.basePrice)}
-              <span className="font-sans text-sm text-stone font-normal ml-1">/person</span>
+              <span className="ml-1 font-sans text-sm font-normal text-stone">/person</span>
             </p>
           </div>
 
-          {nextDate && (
-            <div className="bg-sand-dark rounded-2xl p-4 text-sm">
-              <p className="text-stone">
-                Next batch:{' '}
-                <span className="font-semibold text-forest">
-                  {formatDate(nextDate.startDate)}
-                </span>
-              </p>
-            </div>
+          {closedState === null ? (
+            <DepartureList trip={trip} variant="compact" />
+          ) : (
+            <BookingAction state={closedState} />
           )}
-
-          <Button href={bookHref} variant="primary" size="md" fullWidth>
-            Book this trip
-          </Button>
-
-          <a
-            href="https://wa.me/919876543210"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 w-full py-3 rounded-full border-2 border-green-500 text-green-600 font-semibold text-sm hover:bg-green-50 transition-colors"
-          >
-            <MessageCircle size={16} />
-            Ask on WhatsApp
-          </a>
+          <WhatsAppLink waitlist={state === 'full'} />
         </div>
       </div>
 
-      {/* Mobile sticky bottom bar */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-stone/10 px-4 py-3 flex items-center gap-3">
-        <div className="flex-1">
-          <p className="text-xs text-stone">From</p>
-          <p className="font-semibold text-forest">{formatPrice(trip.basePrice)}</p>
-        </div>
-        <Button href={bookHref} variant="primary" size="md">
-          Book now
-        </Button>
-        <a
-          href="https://wa.me/919876543210"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="p-3 rounded-full border-2 border-green-500 text-green-600"
-          aria-label="WhatsApp"
-        >
-          <MessageCircle size={18} />
-        </a>
-      </div>
+      <MobileBookingDock trip={trip} state={state} />
     </>
   )
 }

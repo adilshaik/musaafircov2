@@ -2,6 +2,7 @@
 
 import { randomBytes } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
+import { revalidatePublicTrips } from '@/lib/cache-tags'
 import { sql, transaction } from '@/lib/db'
 import { requireAdmin } from '@/lib/auth/require-admin'
 import { toFieldErrors } from '@/lib/form-errors'
@@ -28,6 +29,7 @@ function slugifyTitle(title: string): string {
 }
 
 function revalidateTrip(slug: string) {
+  revalidatePublicTrips()
   revalidatePath('/')
   revalidatePath('/trips')
   revalidatePath('/trips/[slug]', 'page')

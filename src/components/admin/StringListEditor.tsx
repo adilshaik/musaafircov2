@@ -39,7 +39,7 @@ export default function StringListEditor({
   return (
     <fieldset className="space-y-3">
       <legend className="text-sm font-semibold text-forest">{label}</legend>
-      {hint && <p className="text-xs text-stone">{hint}</p>}
+      {hint && <p className="text-sm text-stone">{hint}</p>}
       {items.length === 0 && <p className="text-sm text-stone">Nothing added yet.</p>}
       <ul className="space-y-3">
         {items.map((item, index) => {
@@ -52,7 +52,7 @@ export default function StringListEditor({
           }
           return (
             <li key={index} className="space-y-2">
-              <div className="flex items-start gap-2">
+              <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-2">
                 <div className="min-w-0 flex-1">
                   {multiline ? (
                     <Textarea
@@ -81,12 +81,18 @@ export default function StringListEditor({
         })}
       </ul>
       {listError && (
-        <p role="alert" className="text-xs text-red-600">
+        <p role="alert" className="text-sm text-red-700">
           {listError}
         </p>
       )}
-      <Button type="button" variant="outline" size="sm" onClick={() => onChange([...items, ''])}>
-        <Plus size={14} aria-hidden="true" />
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="max-sm:w-full"
+        leadingIcon={<Plus size={16} aria-hidden="true" />}
+        onClick={() => onChange([...items, ''])}
+      >
         Add {noun}
       </Button>
     </fieldset>

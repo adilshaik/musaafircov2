@@ -4,7 +4,9 @@ import { useState } from 'react'
 import Modal from '@/components/ui/Modal'
 import Button from '@/components/ui/Button'
 import Alert from '@/components/ui/Alert'
+import ChoiceCard from '@/components/forms/ChoiceCard'
 import DynamicForm from '@/components/forms/DynamicForm'
+import StickyFormActions from '@/components/forms/StickyFormActions'
 import type { FieldErrors, FormState } from '@/components/forms/formValues'
 import { toFieldErrors } from '@/lib/form-errors'
 import { buildSchema } from '@/lib/forms/schema'
@@ -58,7 +60,7 @@ function TravellerFormBody({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
-      {error && <Alert>{error}</Alert>}
+      {error && <Alert className="animate-fade-in-up">{error}</Alert>}
       <DynamicForm
         fields={fields}
         values={values}
@@ -67,27 +69,22 @@ function TravellerFormBody({
         onChange={(name, value) => setValues((prev) => ({ ...prev, [name]: value }))}
       />
       {saveToProfile !== undefined && (
-        <label className="flex items-center gap-3 text-sm font-semibold text-forest">
-          <input
-            type="checkbox"
-            checked={save}
-            onChange={(event) => setSave(event.target.checked)}
-            className="size-4 accent-sunset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sunset"
-          />
-          Save to my profiles
-        </label>
+        <ChoiceCard type="checkbox" checked={save} onChange={(event) => setSave(event.target.checked)}>
+          <span className="font-semibold">Save to my profiles</span>
+          <span className="block text-sm text-stone">Pick them in one tap next time you book.</span>
+        </ChoiceCard>
       )}
       {errors && Object.keys(errors).length > 0 && (
-        <Alert>Please fix the highlighted fields.</Alert>
+        <Alert className="animate-fade-in-up">Please fix the highlighted fields.</Alert>
       )}
-      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <StickyFormActions>
         <Button type="button" variant="ghost" onClick={onClose}>
           Cancel
         </Button>
-        <Button type="submit" disabled={pending} aria-busy={pending}>
+        <Button type="submit" loading={pending}>
           {pending ? 'Saving…' : submitLabel}
         </Button>
-      </div>
+      </StickyFormActions>
     </form>
   )
 }

@@ -1,12 +1,9 @@
-import {
-  Users,
-  ShieldCheck,
-  Receipt,
-  Map,
-} from 'lucide-react'
+import { Map, Receipt, ShieldCheck, Users } from 'lucide-react'
 import Container from '@/components/layout/Container'
-import SectionLabel from '@/components/shared/SectionLabel'
-import RevealOnScroll from '@/components/shared/RevealOnScroll'
+import Stagger from '@/components/motion/Stagger'
+import StaggerItem from '@/components/motion/StaggerItem'
+import SectionHeading from '@/components/home/SectionHeading'
+import FeatureCard from '@/components/home/FeatureCard'
 
 const reasons = [
   {
@@ -17,44 +14,36 @@ const reasons = [
   {
     icon: ShieldCheck,
     title: 'Vetted, certified guides',
-    body: 'Every trek leader holds WMRT / FRT certification. Safety briefings aren\'t formalities — they\'re genuinely followed.',
+    body: 'Every trek leader holds WMRT / FRT certification. Safety briefings aren’t formalities, they’re genuinely followed.',
   },
   {
     icon: Receipt,
     title: 'Transparent pricing',
-    body: 'The price you see is the price you pay. No hidden add-ons, no surprise "optional" fees on day three.',
+    body: 'The price you see is the price you pay. No hidden add-ons, no surprise “optional” fees on day three.',
   },
   {
     icon: Map,
     title: 'Curated, not generic',
-    body: 'We research and run every itinerary ourselves. If it\'s on our site, it means someone from our team has done it recently.',
+    body: 'We research and run every itinerary ourselves. If it’s on our site, someone from our team has done it recently.',
   },
 ]
 
 export default function WhyMusaafir() {
   return (
-    <section className="bg-sand-dark py-16 md:py-24">
+    <section className="bg-sand-dark py-section">
       <Container>
-        <div className="max-w-2xl mb-12">
-          <SectionLabel>Why Musaafir</SectionLabel>
-          <h2 className="font-display text-4xl md:text-5xl font-bold text-forest leading-tight">
-            Travel as it should be — with people who genuinely care.
-          </h2>
-        </div>
+        <SectionHeading
+          label="Why Musaafir"
+          title="Travel as it should be, with people who genuinely care."
+        />
 
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {reasons.map((r, i) => (
-            <RevealOnScroll key={r.title} delay={i * 0.1}>
-              <div className="flex flex-col gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-sunset/10 flex items-center justify-center">
-                  <r.icon size={22} className="text-sunset" />
-                </div>
-                <h3 className="font-display font-semibold text-forest text-lg">{r.title}</h3>
-                <p className="text-stone text-sm leading-relaxed">{r.body}</p>
-              </div>
-            </RevealOnScroll>
+        <Stagger className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
+          {reasons.map((reason) => (
+            <StaggerItem className="h-full" key={reason.title}>
+              <FeatureCard icon={reason.icon} title={reason.title} body={reason.body} />
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       </Container>
     </section>
   )

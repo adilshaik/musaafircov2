@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import Alert from '@/components/ui/Alert'
-import Button from '@/components/ui/Button'
+import ConfirmActions from '@/components/admin/ConfirmActions'
 import { deleteTermsTemplateAction } from '@/lib/admin/terms-actions'
 import type { TermsTemplate } from '@/types/terms'
 
@@ -37,14 +37,7 @@ export default function TermsTemplateDeleteConfirm({ template, onDone }: TermsTe
         <span className="font-semibold text-forest">{template.name}</span> will be removed from the template list.
         Trips that used it keep their own copy of the clauses. This cannot be undone.
       </p>
-      <div className="flex flex-wrap justify-end gap-3 pt-2">
-        <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={onDone}>
-          Cancel
-        </Button>
-        <Button type="button" size="sm" disabled={pending} aria-busy={pending} onClick={confirm}>
-          {pending ? 'Deleting…' : 'Delete template'}
-        </Button>
-      </div>
+      <ConfirmActions confirmLabel={pending ? 'Deleting…' : 'Delete template'} pending={pending} onConfirm={confirm} onCancel={onDone} />
     </div>
   )
 }

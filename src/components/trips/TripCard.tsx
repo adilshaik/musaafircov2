@@ -1,93 +1,82 @@
-'use client'
-
 import Link from 'next/link'
 import { Calendar, Clock, MapPin } from 'lucide-react'
-import { motion } from 'framer-motion'
 import type { Trip } from '@/types/trip'
+import Pressable from '@/components/motion/Pressable'
 import Badge from '@/components/ui/Badge'
 import SafeImage from '@/components/ui/SafeImage'
-import { formatPrice } from '@/lib/utils'
-
-const difficultyColor: Record<Trip['difficulty'], 'default' | 'sunset' | 'forest' | 'stone'> = {
-  easy: 'default',
-  moderate: 'sunset',
-  challenging: 'forest',
-  tough: 'forest',
-}
-
-const typeLabel: Record<Trip['type'], string> = {
-  trek: 'Trek',
-  weekend: 'Weekend',
-  backpacking: 'Backpacking',
-  roadtrip: 'Road Trip',
-}
+import AvailabilityBadge from '@/components/trips/AvailabilityBadge'
+import { difficultyLabel, formatShortDate, typeLabel } from '@/components/trips/tripLabels'
+import { tripAvailability } from '@/lib/bookings/departures'
+import { cn, formatPrice } from '@/lib/utils'
 
 interface TripCardProps {
   trip: Trip
+  /** Precomputed on the server so hydration can't disagree about "today". */
+  availability?: ReturnType<typeof tripAvailability>
 }
 
-export default function TripCard({ trip }: TripCardProps) {
-  const nextDate = trip.dates[0]
+// Image-forward card: the photo zooms on hover and while pressed, which is the touch equivalent
+export default function TripCard({ trip, availability }: TripCardProps) {
+  const { state, nextDeparture } = availability ?? tripAvailability(trip)
+  const completed = state === 'completed'
 
   return (
-    <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.25 }} className="h-full">
-      <Link href={`/trips/${trip.slug}`} className="group block h-full">
-        <div className="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-[0_20px_60px_rgba(26,36,33,0.15)] transition-shadow duration-300 flex flex-col h-full">
-          {/* Image */}
-          <div className="relative aspect-4/3 overflow-hidden shrink-0">
-            <SafeImage
-              src={trip.heroImage}
-              alt={trip.title}
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-              className="transition-transform duration-500 group-hover:scale-105"
-            />
-            <div className="absolute top-3 left-3 flex gap-2">
-              <Badge variant="forest">{typeLabel[trip.type]}</Badge>
-            </div>
-          </div>
+    <Pressable lift className="h-full">
+      <Link
+        href={`/trips/${trip.slug}`}
+        className="group relative isolate flex aspect-4/5 h-full flex-col justify-between overflow-hidden rounded-3xl bg-forest p-4 shadow-soft transition-shadow duration-300 hover:shadow-lift focus-ring sm:p-5"
+      >
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 transition-transform duration-700 ease-out-expo group-hover:scale-110 group-active:scale-110 motion-reduce:transform-none"
+        >
+          <SafeImage
+            src={trip.heroImage}
+            alt=""
+            sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+            className={cn(completed && 'grayscale brightness-90')}
+          />
+        </div>
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-linear-to-t from-forest via-forest/40 to-transparent"
+        />
 
-          {/* Content */}
-          <div className="p-5 flex flex-col flex-1">
-            <div className="flex items-start justify-between gap-2 mb-2">
-              <h3 className="font-display font-semibold text-forest text-lg leading-snug wrap-break-word min-w-0">
-                {trip.title}
-              </h3>
-              <Badge variant={difficultyColor[trip.difficulty]} className="shrink-0 capitalize">
-                {trip.difficulty}
-              </Badge>
-            </div>
+        <div className="flex flex-wrap items-start gap-2">
+          <Badge variant="sunset">{typeLabel[trip.type]}</Badge>
+          <Badge variant="default">{difficultyLabel[trip.difficulty]}</Badge>
+          <AvailabilityBadge state={state} />
+        </div>
 
-            <div className="flex items-center gap-1.5 text-stone text-xs mb-3">
-              <MapPin size={12} />
-              <span>{trip.region}</span>
-            </div>
+        <div>
+          <p className="mb-1.5 flex items-center gap-1.5 text-sm text-sand/85">
+            <MapPin size={14} className="shrink-0 text-sunset" aria-hidden="true" />
+            <span className="min-w-0 truncate">{trip.region}</span>
+          </p>
+          <h3 className="line-clamp-2 font-display text-xl font-bold leading-tight text-white wrap-break-word sm:text-2xl">
+            {trip.title}
+          </h3>
 
-            <p className="text-stone text-sm leading-relaxed line-clamp-2 mb-4 flex-1">
-              {trip.summary}
-            </p>
-
-            <div className="flex items-center gap-4 text-xs text-stone border-t border-stone/10 pt-4 mt-auto">
-              <span className="flex items-center gap-1">
-                <Clock size={12} />
+          <div className="mt-4 flex items-center justify-between gap-3">
+            <p className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm text-sand/85">
+              <span className="flex items-center gap-1.5">
+                <Clock size={14} aria-hidden="true" />
                 {trip.durationDays}D
               </span>
-              {nextDate && (
-                <span className="flex items-center gap-1">
-                  <Calendar size={12} />
-                  {new Date(nextDate.startDate).toLocaleDateString('en-IN', {
-                    day: 'numeric',
-                    month: 'short',
-                  })}
+              {(nextDeparture || completed) && (
+                <span className="flex items-center gap-1.5">
+                  <Calendar size={14} aria-hidden="true" />
+                  {nextDeparture ? formatShortDate(nextDeparture.startDate) : 'Completed'}
                 </span>
               )}
-              <span className="ml-auto font-semibold text-forest text-sm">
-                {formatPrice(trip.basePrice)}
-                <span className="text-stone font-normal text-xs"> /person</span>
-              </span>
-            </div>
+            </p>
+            <p className="shrink-0 rounded-full bg-white px-3.5 py-2 text-base font-bold leading-none text-forest shadow-soft">
+              {formatPrice(trip.basePrice)}
+              <span className="text-xs font-medium text-stone"> /person</span>
+            </p>
           </div>
         </div>
       </Link>
-    </motion.div>
+    </Pressable>
   )
 }

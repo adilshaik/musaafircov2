@@ -1,21 +1,22 @@
+import { TextareaHTMLAttributes, forwardRef, useId } from 'react'
 import { cn } from '@/lib/utils'
-import { TextareaHTMLAttributes, forwardRef } from 'react'
+import FieldMessage from '@/components/ui/FieldMessage'
+import { fieldClasses, labelClasses } from '@/components/ui/fieldStyles'
 
 interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string
   error?: string
+  hint?: string
 }
 
 const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ label, error, className, id, ...props }, ref) => {
-    const textareaId = id ?? label?.toLowerCase().replace(/\s+/g, '-')
+  ({ label, error, hint, className, id, ...props }, ref) => {
+    const autoId = useId()
+    const textareaId = id ?? label?.toLowerCase().replace(/\s+/g, '-') ?? autoId
     return (
       <div className="flex flex-col gap-1.5">
         {label && (
-          <label
-            htmlFor={textareaId}
-            className="text-sm font-semibold text-forest"
-          >
+          <label htmlFor={textareaId} className={labelClasses}>
             {label}
           </label>
         )}
@@ -23,20 +24,12 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           ref={ref}
           id={textareaId}
           aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${textareaId}-error` : undefined}
+          aria-describedby={error ? `${textareaId}-error` : hint ? `${textareaId}-hint` : undefined}
           rows={4}
-          className={cn(
-            'w-full rounded-2xl border border-stone/30 bg-white px-4 py-3 text-forest placeholder:text-stone/60 focus:outline-none focus:ring-2 focus:ring-sunset focus:border-transparent transition-all resize-none',
-            error && 'border-red-400 focus:ring-red-400',
-            className
-          )}
+          className={fieldClasses(error, cn('min-h-28 resize-none py-3', className))}
           {...props}
         />
-        {error && (
-          <p id={`${textareaId}-error`} role="alert" className="text-xs text-red-600">
-            {error}
-          </p>
-        )}
+        <FieldMessage id={textareaId} error={error} hint={hint} />
       </div>
     )
   }

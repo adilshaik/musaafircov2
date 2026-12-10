@@ -1,62 +1,47 @@
+import { ArrowRight, Star } from 'lucide-react'
 import type { Testimonial } from '@/types/testimonial'
 import Container from '@/components/layout/Container'
-import SectionLabel from '@/components/shared/SectionLabel'
-import TestimonialCard from '@/components/shared/TestimonialCard'
-import RevealOnScroll from '@/components/shared/RevealOnScroll'
+import Button from '@/components/ui/Button'
+import Reveal from '@/components/motion/Reveal'
+import CountUp from '@/components/motion/CountUp'
+import SectionHeading from '@/components/home/SectionHeading'
+import TestimonialsSlider from '@/components/home/TestimonialsSlider'
 
 interface TestimonialsProps {
   testimonials: Testimonial[]
+  summary: { average: number | null; count: number }
 }
 
-export default function Testimonials({ testimonials }: TestimonialsProps) {
-  const featured = testimonials.find((t) => t.featured)
-  const rest = testimonials.filter((t) => !t.featured).slice(0, 3)
+export default function Testimonials({ testimonials, summary }: TestimonialsProps) {
+  if (testimonials.length === 0) return null
 
   return (
-    <section className="bg-sand py-16 md:py-24">
+    <section className="bg-sand py-section">
       <Container>
-        <div className="mb-12">
-          <SectionLabel>Kahaniya</SectionLabel>
-          <h2 className="font-display text-4xl md:text-5xl font-bold text-forest leading-tight">
-            Stories from the trail.
-          </h2>
-        </div>
-
-        <div className="grid lg:grid-cols-5 gap-6">
-          {/* Featured testimonial */}
-          {featured && (
-            <RevealOnScroll className="lg:col-span-2">
-              <div className="bg-forest rounded-3xl p-8 h-full flex flex-col gap-6">
-                <div className="flex gap-1">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <span key={i} className="text-sunset text-sm">★</span>
-                  ))}
-                </div>
-                <p className="font-display text-xl italic text-sand/90 leading-relaxed flex-1">
-                  &ldquo;{featured.text}&rdquo;
-                </p>
-                <div className="flex items-center gap-3 pt-4 border-t border-white/10">
-                  <div className="w-10 h-10 rounded-full bg-sunset/20 flex items-center justify-center">
-                    <span className="text-xs font-bold text-sunset">{featured.initials}</span>
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-sand">{featured.name}</p>
-                    <p className="text-xs text-sand/50">{featured.trip}</p>
-                  </div>
-                </div>
-              </div>
-            </RevealOnScroll>
+        <div className="mb-10 flex flex-col gap-6 md:mb-14 md:flex-row md:items-end md:justify-between">
+          <SectionHeading label="Kahaniya" title="Stories from the trail." spacing="none" />
+          {summary.average !== null && summary.count > 0 && (
+            <Reveal variant="scale" delay={0.2}>
+              <p className="inline-flex items-center gap-3 rounded-full bg-white px-5 py-3 shadow-soft">
+                <Star size={22} aria-hidden="true" className="fill-sunset text-sunset" />
+                <span className="font-accent text-3xl leading-none text-forest">
+                  <CountUp value={summary.average} decimals={1} />
+                </span>
+                <span className="text-sm font-semibold text-stone">average from our travellers</span>
+              </p>
+            </Reveal>
           )}
-
-          {/* Other testimonials */}
-          <div className="lg:col-span-3 grid sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-6 items-stretch">
-            {rest.map((t, i) => (
-              <RevealOnScroll key={t.id} delay={i * 0.1} className="h-full">
-                <TestimonialCard testimonial={t} />
-              </RevealOnScroll>
-            ))}
-          </div>
         </div>
+
+        <Reveal variant="fade">
+          <TestimonialsSlider testimonials={testimonials} />
+        </Reveal>
+
+        <Reveal className="mt-8 flex justify-center md:mt-10">
+          <Button href="/kahaniya" variant="outline" size="lg" trailingIcon={<ArrowRight size={18} aria-hidden="true" />}>
+            Read all stories
+          </Button>
+        </Reveal>
       </Container>
     </section>
   )

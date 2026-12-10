@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import Container from '@/components/layout/Container'
-import PageHeader from '@/components/layout/PageHeader'
+import { Plus } from 'lucide-react'
+import AdminEmpty from '@/components/admin/AdminEmpty'
+import AdminPageHeader from '@/components/admin/AdminPageHeader'
 import TermsTemplatesTable from '@/components/admin/terms/TermsTemplatesTable'
 import Button from '@/components/ui/Button'
 import { listTermsTemplates } from '@/lib/admin/terms-actions'
@@ -18,34 +18,21 @@ export default async function AdminTermsPage() {
 
   return (
     <>
-      <PageHeader
-        label="Admin"
+      <AdminPageHeader
         title="Terms templates"
         description="Reusable booking terms. A trip copies the clauses when you pick a template."
+        actions={
+          <Button href="/admin/terms/new" size="sm" leadingIcon={<Plus size={16} aria-hidden="true" />}>
+            New template
+          </Button>
+        }
       />
-      <div className="bg-sand py-10 md:py-16">
-        <Container className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Link
-              href="/admin/dashboard"
-              className="text-sm font-semibold text-sunset-dark underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset"
-            >
-              Back to overview
-            </Link>
-            <Button href="/admin/terms/new" size="sm">
-              New template
-            </Button>
-          </div>
 
-          {templates.length === 0 ? (
-            <div className="rounded-3xl bg-white p-8 text-center text-stone">
-              No terms templates yet. Create one to reuse the same booking terms across trips.
-            </div>
-          ) : (
-            <TermsTemplatesTable templates={templates} />
-          )}
-        </Container>
-      </div>
+      {templates.length === 0 ? (
+        <AdminEmpty>No terms templates yet. Create one to reuse the same booking terms across trips.</AdminEmpty>
+      ) : (
+        <TermsTemplatesTable templates={templates} />
+      )}
     </>
   )
 }

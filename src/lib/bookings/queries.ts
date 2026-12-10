@@ -8,12 +8,13 @@ import {
   MAX_TRAVELLERS_PER_BOOKING,
   formatDepartureLabel,
   holdExpiresAt,
+  isDepartureCompleted,
   seatsLeft,
 } from '@/lib/bookings/departures'
 import { computePricing, rupeesToPaise } from '@/lib/bookings/pricing'
 import { bookingIdSchema } from '@/lib/bookings/schemas'
 import type { FormValues } from '@/lib/forms/types'
-import { getAllTripsUnfiltered, getTripBySlug } from '@/lib/trips'
+import { getAllTripsUnfiltered, getTripBySlugLive } from '@/lib/trips'
 import type {
   AdminDepartureSummary,
   AdminTripSummary,
@@ -40,17 +41,12 @@ export async function getBookableDeparture(
   tripSlug: string,
   departureId: string,
 ): Promise<{ trip: Trip; departure: TripDate } | null> {
-  const trip = await getTripBySlug(tripSlug)
+  const trip = await getTripBySlugLive(tripSlug)
   const departure = trip?.dates.find((date) => date.id === departureId)
   return trip && departure ? { trip, departure } : null
 }
 
-export async function getDepartureAvailability(
-  tripSlug: string,
-  departureId: string,
-): Promise<DepartureAvailability | null> {
-  const found = await getBookableDeparture(tripSlug, departureId)
-  if (!found) return null
+async function loadSeatsTaken(tripSlug: string, departureId: string): Promise<number> {
   const rows = (await sql`
     SELECT COALESCE(SUM(travellers_count), 0)::int AS taken
     FROM bookings
@@ -61,15 +57,34 @@ export async function getDepartureAvailability(
         OR (status = 'pending_payment' AND created_at > now() - make_interval(mins => ${BOOKING_HOLD_MINUTES}::int))
       )
   `) as { taken: number }[]
-  const seatsTaken = rows[0]?.taken ?? 0
+  return rows[0]?.taken ?? 0
+}
+
+function toAvailability(
+  departureId: string,
+  departure: TripDate,
+  seatsTaken: number,
+): DepartureAvailability {
   return {
     departureId,
-    label: formatDepartureLabel(found.departure),
-    startDate: found.departure.startDate,
-    slotsTotal: found.departure.slotsTotal,
+    label: formatDepartureLabel(departure),
+    startDate: departure.startDate,
+    slotsTotal: departure.slotsTotal,
     seatsTaken,
-    seatsLeft: seatsLeft(found.departure.slotsTotal, seatsTaken),
+    seatsLeft: seatsLeft(departure.slotsTotal, seatsTaken),
   }
+}
+
+/** Live (uncached) seat count for one departure. The two reads run in parallel. */
+export async function getDepartureAvailability(
+  tripSlug: string,
+  departureId: string,
+): Promise<DepartureAvailability | null> {
+  const [found, seatsTaken] = await Promise.all([
+    getBookableDeparture(tripSlug, departureId),
+    loadSeatsTaken(tripSlug, departureId),
+  ])
+  return found ? toAvailability(departureId, found.departure, seatsTaken) : null
 }
 
 /**
@@ -88,15 +103,15 @@ export async function getBookingQuote(
   ) {
     return null
   }
-  const found = await getBookableDeparture(tripSlug, departureId)
-  if (!found) return null
-  const [config, tiers, availability] = await Promise.all([
+  const [found, config, tiers, seatsTaken] = await Promise.all([
+    getBookableDeparture(tripSlug, departureId),
     getTripBookingConfig(tripSlug),
     getGroupDiscounts(tripSlug),
-    getDepartureAvailability(tripSlug, departureId),
+    loadSeatsTaken(tripSlug, departureId),
   ])
-  if (!availability) return null
+  if (!found) return null
   const { trip, departure } = found
+  const availability = toAvailability(departureId, departure, seatsTaken)
   return {
     ...computePricing({
       unitPrice: rupeesToPaise(departure.priceOverride ?? trip.basePrice),
@@ -137,6 +152,8 @@ interface BookingRow {
   reviewed_at: Date | string | null
   admin_note: string | null
   created_at: Date | string
+  review_rating: number | null
+  review_body: string | null
   travellers: { position: number; savedTravellerId: string | null; details: FormValues }[]
 }
 
@@ -156,6 +173,7 @@ async function selectBookings(filter: BookingFilter): Promise<Booking[]> {
       b.discount_amount::float8 AS discount_amount, b.gst_percent::float8 AS gst_percent, b.gst_amount::float8 AS gst_amount,
       b.total_amount::float8 AS total_amount, b.trip_answers, b.terms_accepted_at, b.transaction_id,
       b.payment_submitted_at, b.reviewed_at, b.admin_note, b.created_at,
+      rv.rating AS review_rating, rv.body AS review_body,
       COALESCE((
         SELECT json_agg(
           json_build_object('position', t.position, 'savedTravellerId', t.saved_traveller_id, 'details', t.details)
@@ -165,6 +183,7 @@ async function selectBookings(filter: BookingFilter): Promise<Booking[]> {
       ), '[]'::json) AS travellers
     FROM bookings b
     JOIN users u ON u.id = b.user_id
+    LEFT JOIN reviews rv ON rv.booking_id = b.id
     WHERE (${filter.id ?? null}::uuid IS NULL OR b.id = ${filter.id ?? null}::uuid)
       AND (${filter.userId ?? null}::uuid IS NULL OR b.user_id = ${filter.userId ?? null}::uuid)
       AND (${filter.tripSlug ?? null}::text IS NULL OR b.trip_slug = ${filter.tripSlug ?? null}::text)
@@ -188,6 +207,10 @@ async function selectBookings(filter: BookingFilter): Promise<Booking[]> {
       tripTitle: trip?.title ?? row.trip_slug,
       departureId: row.departure_id,
       departureLabel: departure ? formatDepartureLabel(departure) : row.departure_id,
+      departureEndDate: departure?.endDate ?? '',
+      departureCompleted: departure ? isDepartureCompleted(departure.endDate) : false,
+      review:
+        row.review_rating === null ? null : { rating: row.review_rating, body: row.review_body },
       travellersCount: row.travellers_count,
       status: row.status,
       unitPrice: row.unit_price,

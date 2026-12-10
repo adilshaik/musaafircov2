@@ -1,10 +1,13 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { CalendarCheck, Pencil } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import Container from '@/components/layout/Container'
 import PageHeader from '@/components/layout/PageHeader'
 import Button from '@/components/ui/Button'
+import Reveal from '@/components/motion/Reveal'
 import BookingForm from '@/components/bookings/BookingForm'
+import BookingSteps from '@/components/bookings/BookingSteps'
 import DeparturePicker, { type DepartureChoice } from '@/components/bookings/DeparturePicker'
 import { requireUser } from '@/lib/auth/require-user'
 import { getTripBookingConfig } from '@/lib/bookings/config'
@@ -57,18 +60,21 @@ export default async function BookTripPage({ params, searchParams }: BookPagePro
       ])
     : [null, null, null]
 
+  const stepIndex = quote && config && savedTravellers && chosen ? 1 : 0
+
   return (
     <>
       <PageHeader label="Book your spot" title={trip.title} />
+      <BookingSteps current={stepIndex} />
 
-      <div className="bg-sand py-10 md:py-16">
+      <div className="bg-sand pt-6 pb-10 md:pt-10 md:pb-16">
         <Container>
           {bookable.length === 0 ? (
-            <div className="mx-auto max-w-xl rounded-3xl bg-white p-8 text-center">
+            <div className="mx-auto max-w-xl rounded-3xl bg-white p-8 text-center shadow-soft">
               <h2 className="font-display text-2xl font-bold text-forest">
                 No batches are open for booking
               </h2>
-              <p className="mt-2 text-stone">
+              <p className="mt-2 text-base text-stone">
                 Every batch is full or has already left. Have a look at our other trips.
               </p>
               <Button href="/trips" className="mt-6">
@@ -77,17 +83,29 @@ export default async function BookTripPage({ params, searchParams }: BookPagePro
             </div>
           ) : quote && config && savedTravellers && chosen ? (
             <div className="space-y-6">
-              <p className="text-sm text-stone">
-                Batch:{' '}
-                <span className="font-semibold text-forest">{chosen.availability.label}</span>{' '}
-                ({chosen.availability.seatsLeft} seats left).{' '}
-                <Link
-                  href={`/trips/${slug}/book`}
-                  className="font-semibold text-sunset-dark underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset"
-                >
-                  Change batch
-                </Link>
-              </p>
+              <Reveal variant="fade">
+                <div className="flex items-center gap-3 rounded-2xl bg-white p-3 pr-2 shadow-soft">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-sunset/10 text-sunset-dark"
+                  >
+                    <CalendarCheck size={22} />
+                  </span>
+                  <p className="min-w-0 flex-1 text-sm text-stone">
+                    <span className="block truncate text-base font-semibold text-forest">
+                      {chosen.availability.label}
+                    </span>
+                    {chosen.availability.seatsLeft} seats left
+                  </p>
+                  <Link
+                    href={`/trips/${slug}/book`}
+                    className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-semibold text-sunset-dark transition-colors hover:bg-sunset/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset"
+                  >
+                    <Pencil size={14} aria-hidden="true" />
+                    Change batch
+                  </Link>
+                </div>
+              </Reveal>
               <BookingForm
                 key={chosen.availability.departureId}
                 quote={quote}
@@ -101,6 +119,7 @@ export default async function BookTripPage({ params, searchParams }: BookPagePro
           ) : (
             <div className="mx-auto max-w-xl space-y-4">
               <h2 className="font-display text-2xl font-bold text-forest">Choose your batch</h2>
+              <p className="text-base text-stone">Tap the dates that work for you.</p>
               <DeparturePicker tripSlug={slug} choices={choices} />
             </div>
           )}

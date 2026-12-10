@@ -128,12 +128,12 @@ export default function TripBasicsSection({ draft, onChange, errors, slugLocked 
           />
         </div>
       </div>
-      <label className="flex items-center gap-3 text-sm font-semibold text-forest">
+      <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold text-forest">
         <input
           type="checkbox"
           checked={draft.featured}
           onChange={(event) => onChange({ featured: event.target.checked })}
-          className="size-5 accent-sunset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset"
+          className="size-6 shrink-0 accent-sunset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset"
         />
         Feature on the home page
       </label>

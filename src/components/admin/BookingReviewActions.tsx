@@ -50,13 +50,12 @@ export default function BookingReviewActions({ bookingId }: BookingReviewActions
           error={noteError}
         />
       )}
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row">
         {!rejecting && (
           <Button
             type="button"
             size="sm"
-            disabled={pending}
-            aria-busy={pending}
+            loading={pending}
             onClick={() => run(() => approveBookingAction(bookingId), 'Approved. The booking is now confirmed.')}
           >
             {pending ? 'Working…' : 'Approve'}
@@ -67,8 +66,7 @@ export default function BookingReviewActions({ bookingId }: BookingReviewActions
             <Button
               type="button"
               size="sm"
-              disabled={pending}
-              aria-busy={pending}
+              loading={pending}
               onClick={() => run(() => rejectBookingAction(bookingId, note), 'Rejected. The booking is now closed.')}
             >
               {pending ? 'Working…' : 'Confirm rejection'}

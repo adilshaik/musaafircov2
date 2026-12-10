@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Mail, MessageCircle } from 'lucide-react'
 import Container from './Container'
+import Reveal from '@/components/motion/Reveal'
 
 const links = {
   Trips: [
@@ -11,6 +12,7 @@ const links = {
   ],
   Company: [
     { href: '/about', label: 'About Us' },
+    { href: '/kahaniya', label: 'Kahaniya' },
     { href: '/contact', label: 'Contact' },
   ],
   Legal: [
@@ -54,87 +56,84 @@ function WhatsAppMark() {
   )
 }
 
+const socialClasses =
+  'flex size-11 items-center justify-center rounded-full bg-white/5 text-sand/70 transition-[background-color,color,transform] duration-200 hover:bg-sunset hover:text-white active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset'
+
 export default function Footer() {
   return (
-    <footer className="bg-forest text-sand/70">
-      <Container className="py-16">
-        <div className="grid grid-cols-2 gap-12 md:grid-cols-5">
-          {/* Brand */}
-          <div className="col-span-2">
-            <p className="font-display text-2xl font-bold text-sand mb-3">
-              Musaafir<span className="text-sunset">Co</span>
-            </p>
-            <p className="text-sm leading-relaxed max-w-xs">
-              Curated group trips, treks, and outdoor experiences across India.
-              Affordable, safe, and built around community.
-            </p>
-
-            <a
-              href="https://chat.whatsapp.com/IclvkAuZXKpI6uyqIFpi7g"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 mt-6 px-4 py-2 bg-sunset/20 border border-sunset/40 rounded-lg text-sunset hover:bg-sunset/30 transition-colors text-sm font-semibold mb-6"
-            >
-              <MessageCircle size={18} />
-              Join WhatsApp Community
-            </a>
-
-            <div className="flex gap-4">
-              <a
-                href="https://www.instagram.com/musaafirco._"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram"
-                className="text-sand/50 hover:text-sunset transition-colors"
-              >
-                <InstagramMark />
-              </a>
+    <footer className="bg-forest pb-safe text-sand/70">
+      <Container className="py-14 md:py-20">
+        <Reveal>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-5 lg:gap-12">
+            <div className="col-span-2 md:col-span-3 lg:col-span-2">
+              <p className="mb-3 font-display text-3xl font-bold text-sand">
+                Musaafir<span className="text-sunset">Co</span>
+              </p>
+              <p className="max-w-xs text-sm leading-relaxed">
+                Curated group trips, treks, and outdoor experiences across India.
+                Affordable, safe, and built around community.
+              </p>
 
               <a
                 href="https://chat.whatsapp.com/IclvkAuZXKpI6uyqIFpi7g"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="WhatsApp Community"
-                className="text-sand/50 hover:text-sunset transition-colors"
+                className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full border border-sunset/40 bg-sunset/15 px-5 text-sm font-semibold text-sunset transition-[background-color,transform] hover:bg-sunset/25 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset"
               >
-                <MessageCircle size={18}/>
+                <MessageCircle size={18} aria-hidden="true" />
+                Join WhatsApp Community
               </a>
 
-              <a
-                href="mailto:support.musaafir@gmail.com"
-                aria-label="Email"
-                className="text-sand/50 hover:text-sunset transition-colors"
-              >
-                <Mail size={20} />
-              </a>
+              <div className="mt-5 flex gap-3">
+                <a
+                  href="https://www.instagram.com/musaafirco._"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram"
+                  className={socialClasses}
+                >
+                  <InstagramMark />
+                </a>
+                <a
+                  href="https://chat.whatsapp.com/IclvkAuZXKpI6uyqIFpi7g"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="WhatsApp Community"
+                  className={socialClasses}
+                >
+                  <WhatsAppMark />
+                </a>
+                <a href="mailto:support.musaafir@gmail.com" aria-label="Email" className={socialClasses}>
+                  <Mail size={20} aria-hidden="true" />
+                </a>
+              </div>
             </div>
+
+            {Object.entries(links).map(([title, items]) => (
+              <nav key={title} aria-label={title}>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-sand/50">
+                  {title}
+                </p>
+                <ul className="flex flex-col">
+                  {items.map((item) => (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        className="flex min-h-11 items-center text-sm transition-colors hover:text-sand active:text-sunset focus-visible:outline-none focus-visible:text-sand focus-visible:underline"
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
           </div>
+        </Reveal>
 
-          {/* Link groups */}
-          {Object.entries(links).map(([title, items]) => (
-            <div key={title}>
-              <p className="text-xs font-semibold uppercase tracking-widest text-sand/40 mb-4">
-                {title}
-              </p>
-              <ul className="flex flex-col gap-2">
-                {items.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="text-sm hover:text-sand transition-colors"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-12 border-t border-white/10 pt-8 flex flex-col sm:flex-row justify-between gap-4 text-xs text-sand/30">
+        <div className="mt-12 flex flex-col justify-between gap-3 border-t border-white/10 pt-8 text-xs text-sand/50 sm:flex-row">
           <p>© {new Date().getFullYear()} MusaafirCo. All rights reserved.</p>
-          <p className="italic font-display">Safar · Log · Kahaniya</p>
+          <p className="font-display italic">Safar · Log · Kahaniya</p>
         </div>
       </Container>
     </footer>

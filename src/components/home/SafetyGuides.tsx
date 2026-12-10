@@ -1,13 +1,17 @@
 import { Award, HeartPulse, Radio, Users2 } from 'lucide-react'
 import Container from '@/components/layout/Container'
-import SectionLabel from '@/components/shared/SectionLabel'
-import RevealOnScroll from '@/components/shared/RevealOnScroll'
+import Button from '@/components/ui/Button'
+import Reveal from '@/components/motion/Reveal'
+import Stagger from '@/components/motion/Stagger'
+import StaggerItem from '@/components/motion/StaggerItem'
+import SectionHeading from '@/components/home/SectionHeading'
+import FeatureCard from '@/components/home/FeatureCard'
 
 const pillars = [
   {
     icon: Award,
     title: 'Certified trek leaders',
-    body: 'Every guide holds WMRT Level 2+ or FRT certification — no exceptions. We verify credentials before every batch.',
+    body: 'Every guide holds WMRT Level 2+ or FRT certification, no exceptions. We verify credentials before every batch.',
   },
   {
     icon: HeartPulse,
@@ -28,39 +32,37 @@ const pillars = [
 
 export default function SafetyGuides() {
   return (
-    <section className="bg-sand-dark py-16 md:py-24">
+    <section className="bg-sand-dark py-section">
       <Container>
-        <div className="grid lg:grid-cols-2 gap-16 items-start">
-          <RevealOnScroll>
-            <div>
-              <SectionLabel>Safety first</SectionLabel>
-              <h2 className="font-display text-4xl md:text-5xl font-bold text-forest mb-6 leading-tight">
-                Adventure without compromise.
-              </h2>
-              <p className="text-stone leading-relaxed mb-4">
-                Every year, incidents on Indian treks happen because operators
-                cut corners on guides, gear, or emergency planning.
-              </p>
-              <p className="text-stone leading-relaxed">
-                We don&rsquo;t. Our safety standards are non-negotiable, and we&rsquo;d
-                rather cancel a trip than send an unprepared group into the mountains.
-              </p>
-            </div>
-          </RevealOnScroll>
-
-          <div className="grid sm:grid-cols-2 gap-6">
-            {pillars.map((p, i) => (
-              <RevealOnScroll key={p.title} delay={i * 0.1}>
-                <div className="bg-white rounded-3xl p-6">
-                  <div className="w-10 h-10 rounded-xl bg-sunset/10 flex items-center justify-center mb-4">
-                    <p.icon size={20} className="text-sunset" />
-                  </div>
-                  <h3 className="font-display font-semibold text-forest mb-2">{p.title}</h3>
-                  <p className="text-stone text-sm leading-relaxed">{p.body}</p>
-                </div>
-              </RevealOnScroll>
-            ))}
+        <div className="grid items-start gap-10 lg:grid-cols-5 lg:gap-16">
+          <div className="lg:sticky lg:top-28 lg:col-span-2">
+            <SectionHeading label="Safety first" title="Adventure without compromise." spacing="tight" />
+            <Reveal delay={0.1}>
+              <div className="space-y-4 text-base leading-relaxed text-stone sm:text-lg">
+                <p>
+                  Every year, incidents on Indian treks happen because operators cut corners on
+                  guides, gear, or emergency planning.
+                </p>
+                <p>
+                  We don&rsquo;t. Our safety standards are non-negotiable, and we&rsquo;d rather
+                  cancel a trip than send an unprepared group into the mountains.
+                </p>
+              </div>
+            </Reveal>
+            <Reveal delay={0.2} className="mt-8">
+              <Button href="/contact" variant="outline" size="lg" className="w-full sm:w-auto">
+                Ask us about safety
+              </Button>
+            </Reveal>
           </div>
+
+          <Stagger className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:col-span-3">
+            {pillars.map((pillar) => (
+              <StaggerItem className="h-full" key={pillar.title}>
+                <FeatureCard icon={pillar.icon} title={pillar.title} body={pillar.body} />
+              </StaggerItem>
+            ))}
+          </Stagger>
         </div>
       </Container>
     </section>

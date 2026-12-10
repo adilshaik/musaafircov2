@@ -1,7 +1,13 @@
 'use client'
 
-import { Search, X } from 'lucide-react'
-import type { TripType, Difficulty } from '@/types/trip'
+import { X } from 'lucide-react'
+import type { Difficulty, TripType } from '@/types/trip'
+import Button from '@/components/ui/Button'
+import Select from '@/components/ui/Select'
+import { labelClasses } from '@/components/ui/fieldStyles'
+import FilterChipGroup from '@/components/trips/FilterChipGroup'
+import { difficultyLabel, typeLabel } from '@/components/trips/tripLabels'
+import { formatPrice } from '@/lib/utils'
 
 export interface Filters {
   search: string
@@ -11,187 +17,122 @@ export interface Filters {
   maxPrice: number
 }
 
+export const PRICE_MIN = 2000
+export const PRICE_MAX = 50000
+const PRICE_STEP = 500
+
 export const defaultFilters: Filters = {
   search: '',
   type: '',
   difficulty: '',
   region: '',
-  maxPrice: 50000,
+  maxPrice: PRICE_MAX,
 }
 
-const tripTypes: { value: TripType; label: string }[] = [
-  { value: 'trek', label: 'Trek' },
-  { value: 'weekend', label: 'Weekend' },
-  { value: 'backpacking', label: 'Backpacking' },
-  { value: 'roadtrip', label: 'Road Trip' },
-]
+export const typeOptions = (Object.keys(typeLabel) as TripType[]).map((value) => ({
+  value,
+  label: typeLabel[value],
+}))
 
-const difficulties: { value: Difficulty; label: string }[] = [
-  { value: 'easy', label: 'Easy' },
-  { value: 'moderate', label: 'Moderate' },
-  { value: 'challenging', label: 'Challenging' },
-  { value: 'tough', label: 'Tough' },
-]
+const difficultyOptions = (Object.keys(difficultyLabel) as Difficulty[]).map((value) => ({
+  value,
+  label: difficultyLabel[value],
+}))
 
-const selectClass =
-  'w-full rounded-xl border border-stone/20 bg-white px-3.5 py-2.5 text-sm text-forest appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-sunset/40 focus:border-sunset transition-colors hover:border-stone/40'
+/** Filters other than the search text, which has its own box. */
+export function activeFilterCount(filters: Filters): number {
+  return [
+    filters.type !== '',
+    filters.difficulty !== '',
+    filters.region !== '',
+    filters.maxPrice < PRICE_MAX,
+  ].filter(Boolean).length
+}
 
 interface TripFiltersProps {
   filters: Filters
-  onChange: (f: Filters) => void
+  onChange: (filters: Filters) => void
   /** Regions of the trips on offer. */
   regions: string[]
+  /** Keeps field ids unique when the panel renders in both the sidebar and the sheet. */
+  idPrefix: string
 }
 
-export default function TripFilters({ filters, onChange, regions }: TripFiltersProps) {
-  const hasActive =
-    filters.search !== '' ||
-    filters.type !== '' ||
-    filters.difficulty !== '' ||
-    filters.region !== '' ||
-    filters.maxPrice < 50000
-
-  const reset = () => onChange(defaultFilters)
+export default function TripFilters({ filters, onChange, regions, idPrefix }: TripFiltersProps) {
+  const activeCount = activeFilterCount(filters)
 
   return (
-    <div className="space-y-5">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <h3 className="text-xs font-bold uppercase tracking-widest text-forest/60">
-          Filters
-        </h3>
-        {hasActive && (
-          <button
-            onClick={reset}
-            className="flex items-center gap-1 text-xs text-stone hover:text-forest transition-colors cursor-pointer"
+    <div className="space-y-6">
+      <div className="flex min-h-11 items-center justify-between">
+        <h2 className="font-display text-xl font-semibold text-forest">Refine</h2>
+        {activeCount > 0 && (
+          <Button
+            variant="ghost"
+            size="sm"
+            leadingIcon={<X size={14} aria-hidden="true" />}
+            onClick={() => onChange({ ...defaultFilters, search: filters.search })}
           >
-            <X size={12} /> Clear all
-          </button>
+            Clear ({activeCount})
+          </Button>
         )}
       </div>
 
-      {/* Search */}
-      <div>
-        <label className="block text-xs font-semibold text-stone uppercase tracking-wider mb-2">
-          Search
-        </label>
-        <div className="relative">
-          <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone/50 pointer-events-none" />
-          <input
-            type="text"
-            placeholder="Search trips..."
-            value={filters.search}
-            onChange={(e) => onChange({ ...filters, search: e.target.value })}
-            className="w-full rounded-xl border border-stone/20 bg-white pl-9 pr-3.5 py-2.5 text-sm text-forest placeholder:text-stone/50 focus:outline-none focus:ring-2 focus:ring-sunset/40 focus:border-sunset transition-colors hover:border-stone/40"
-          />
-          {filters.search && (
-            <button
-              onClick={() => onChange({ ...filters, search: '' })}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-stone/50 hover:text-forest cursor-pointer"
-            >
-              <X size={13} />
-            </button>
-          )}
-        </div>
+      <div className="space-y-2">
+        <p className={labelClasses}>Trip type</p>
+        <FilterChipGroup
+          label="Trip type"
+          options={typeOptions}
+          value={filters.type}
+          onChange={(type) => onChange({ ...filters, type })}
+        />
       </div>
 
-      {/* Trip type */}
-      <div>
-        <label className="block text-xs font-semibold text-stone uppercase tracking-wider mb-2">
-          Trip Type
-        </label>
-        <div className="relative">
-          <select
-            value={filters.type}
-            onChange={(e) => onChange({ ...filters, type: e.target.value as TripType | '' })}
-            className={selectClass}
-          >
-            <option value="">All Types</option>
-            {tripTypes.map((t) => (
-              <option key={t.value} value={t.value}>{t.label}</option>
-            ))}
-          </select>
-          <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-stone/50">
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-              <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-        </div>
+      <div className="space-y-2">
+        <p className={labelClasses}>Difficulty</p>
+        <FilterChipGroup
+          label="Difficulty"
+          options={difficultyOptions}
+          value={filters.difficulty}
+          onChange={(difficulty) => onChange({ ...filters, difficulty })}
+        />
       </div>
 
-      {/* Difficulty */}
-      <div>
-        <label className="block text-xs font-semibold text-stone uppercase tracking-wider mb-2">
-          Difficulty
-        </label>
-        <div className="relative">
-          <select
-            value={filters.difficulty}
-            onChange={(e) => onChange({ ...filters, difficulty: e.target.value as Difficulty | '' })}
-            className={selectClass}
-          >
-            <option value="">Any Difficulty</option>
-            {difficulties.map((d) => (
-              <option key={d.value} value={d.value}>{d.label}</option>
-            ))}
-          </select>
-          <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-stone/50">
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-              <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-        </div>
-      </div>
+      <Select
+        id={`${idPrefix}-region`}
+        label="Region"
+        value={filters.region}
+        onChange={(e) => onChange({ ...filters, region: e.target.value })}
+      >
+        <option value="">All regions</option>
+        {regions.map((region) => (
+          <option key={region} value={region}>
+            {region}
+          </option>
+        ))}
+      </Select>
 
-      {/* Region */}
-      <div>
-        <label className="block text-xs font-semibold text-stone uppercase tracking-wider mb-2">
-          Region
-        </label>
-        <div className="relative">
-          <select
-            value={filters.region}
-            onChange={(e) => onChange({ ...filters, region: e.target.value })}
-            className={selectClass}
-          >
-            <option value="">All Regions</option>
-            {regions.map((r) => (
-              <option key={r} value={r}>{r}</option>
-            ))}
-          </select>
-          <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-stone/50">
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-              <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-        </div>
-      </div>
-
-      {/* Max price */}
-      <div>
-        <div className="flex items-center justify-between mb-2">
-          <label className="text-xs font-semibold text-stone uppercase tracking-wider">
-            Max Price
+      <div className="space-y-1">
+        <div className="flex items-center justify-between">
+          <label htmlFor={`${idPrefix}-max-price`} className={labelClasses}>
+            Max price
           </label>
-          <span className="text-xs font-semibold text-forest">
-            ₹{filters.maxPrice.toLocaleString('en-IN')}
+          <span className="text-sm font-bold text-sunset-dark">
+            {filters.maxPrice < PRICE_MAX ? formatPrice(filters.maxPrice) : 'Any'}
           </span>
         </div>
         <input
+          id={`${idPrefix}-max-price`}
           type="range"
-          min={2000}
-          max={50000}
-          step={500}
+          min={PRICE_MIN}
+          max={PRICE_MAX}
+          step={PRICE_STEP}
           value={filters.maxPrice}
           onChange={(e) => onChange({ ...filters, maxPrice: Number(e.target.value) })}
-          className="w-full h-1.5 rounded-full appearance-none cursor-pointer accent-sunset bg-stone/20"
-          style={{
-            background: `linear-gradient(to right, #D97706 0%, #D97706 ${((filters.maxPrice - 2000) / (50000 - 2000)) * 100}%, #e5e7eb ${((filters.maxPrice - 2000) / (50000 - 2000)) * 100}%, #e5e7eb 100%)`,
-          }}
+          className="h-11 w-full cursor-pointer accent-sunset"
         />
-        <div className="flex justify-between text-[0.65rem] text-stone/60 mt-1.5">
-          <span>₹2,000</span>
-          <span>₹50,000</span>
+        <div className="flex justify-between text-xs text-stone">
+          <span>{formatPrice(PRICE_MIN)}</span>
+          <span>{formatPrice(PRICE_MAX)}</span>
         </div>
       </div>
     </div>

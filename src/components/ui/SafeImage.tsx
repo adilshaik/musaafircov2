@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useState } from 'react'
 import { Mountain } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { normalizeImageUrl } from '@/lib/image-url'
 
 /** Remote hosts next/image may optimise. Keep in sync with images.remotePatterns in next.config.ts. */
 const OPTIMISED_HOSTS = ['picsum.photos', 'images.unsplash.com', 'lh3.googleusercontent.com']
@@ -34,8 +35,9 @@ function canOptimise(src: string): boolean {
  * Fills its relatively positioned parent. Shows a neutral placeholder when the
  * source is empty or fails to load, so admin-entered links never break a page.
  */
-export default function SafeImage({ src, alt, sizes, priority, className }: SafeImageProps) {
+export default function SafeImage({ src: rawSrc, alt, sizes, priority, className }: SafeImageProps) {
   const [failedSrc, setFailedSrc] = useState<string>()
+  const src = normalizeImageUrl(rawSrc)
 
   if (!src || !isLoadable(src) || failedSrc === src) {
     return (
